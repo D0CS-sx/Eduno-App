@@ -1,0 +1,72 @@
+# Built application files
+*.apk
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+
+# Gradle files
+.gradle/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log files
+*.log
+
+# Android Studio captures folder
+captures/
+
+# IntelliJ IDEA / Android Studio
+.idea/
+*.iml
+*.iws
+.idea/*
+
+# Kotlin
+*.kotlin_module
+
+# Gradle Wrapper
+gradle-wrapper.jar
+gradle-wrapper.properties
+
+# NDK
+obj/
+.externalNativeBuild/
+
+# CMake
+.cxx/
+
+# Firebase crashlytics plugin
+firebase_crashlytics/
+
+# Google Services JSON (if you have one, do NOT commit it!)
+google-services.json
+
+# User-specific files
+*.swp
+*.swo
+*.DS_Store
+
+# Mac system files
+.DS_Store
+
+# Others
+.vscode/
+*.orig
+
+# JetBrains IDEs
+.idea/
+*.iws
+*.iml
+*.ipr
