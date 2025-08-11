@@ -5,7 +5,27 @@
       <config />
     </shared>
     <layouts>
-      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/layout.xml">
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/activity_challenge.xml">
+        <config>
+          <theme>@style/Theme.Eduno</theme>
+        </config>
+      </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/activity_chat.xml">
+        <config>
+          <theme>@style/Theme.Eduno</theme>
+        </config>
+      </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/activity_home.xml">
+        <config>
+          <theme>@style/Theme.Eduno</theme>
+        </config>
+      </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/activity_login.xml">
+        <config>
+          <theme>@style/Theme.Eduno</theme>
+        </config>
+      </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/activity_tests.xml">
         <config>
           <theme>@style/Theme.Eduno</theme>
         </config>
@@ -41,13 +61,24 @@
       <list>
         <option value="Kotlin Class" />
         <option value="Kotlin File" />
+        <option value="layoutResourceFile_vertical" />
       </list>
     </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="ProjectErrors" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 0
 }</component>
   <component name="ProjectId" id="30zkFSiCOUtrNGHzPal4VMRIwgF" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectReloadState">
+    <option name="STATE" value="1" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -59,11 +90,16 @@
     "RunOnceActivity.readMode.enableVisualFormatting": "true",
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "master",
     "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/corne/AndroidStudioProjects/Eduno",
     "settings.editor.selected.configurable": "editor.preferences.tabs"
   }
 }]]></component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\corne\AndroidStudioProjects\Eduno\app\src\main\res" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\corne\AndroidStudioProjects\Eduno\app\src\main\res\mipmap1" />
       <recent name="C:\Users\corne\AndroidStudioProjects\Eduno\app\src\main\res\mipmap" />
@@ -159,6 +195,16 @@
   <component name="play_dynamic_filters_status">
     <option name="appIdToCheckInfo">
       <map>
+        <entry key="com.eduno">
+          <value>
+            <CheckInfo lastCheckTimestamp="1754903754118" />
+          </value>
+        </entry>
+        <entry key="com.eduno.test">
+          <value>
+            <CheckInfo lastCheckTimestamp="1754903754132" />
+          </value>
+        </entry>
         <entry key="com.example.eduno">
           <value>
             <CheckInfo lastCheckTimestamp="1754896653574" />
