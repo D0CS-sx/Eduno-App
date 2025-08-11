@@ -1,0 +1,26 @@
+<resources>
+    <!-- App & Login Header -->
+    <string name="app_name">Eduno Platform</string>
+    <string name="login_subtitle">Learn smarter with AI assistance</string>
+    <string name="logo_content_description">Eduno Platform Logo</string>
+
+    <!-- Tabs -->
+    <string name="login_tab_title">Login</string>
+    <string name="signup_tab_title">Sign Up</string>
+
+    <!-- Login Form -->
+    <string name="login_welcome_back">Welcome Back</string>
+    <string name="login_prompt">Sign in to continue your learning journey</string>
+    <string name="hint_email_or_username">Email or Username</string>
+    <string name="hint_password">Password</string>
+    <string name="login_button_text">Login</string>
+    <string name="forgot_password">Forgot password?</string>
+
+    <!-- Sign Up Form -->
+    <string name="signup_title">Create Account</string>
+    <string name="signup_prompt">Join our AI-powered learning community</string>
+    <string name="hint_username">Username</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="signup_button_text">Create Account</string>
+</resources>

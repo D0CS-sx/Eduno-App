@@ -1,0 +1,11 @@
+<resources>
+    <!-- Standard margins -->
+    <dimen name="margin_tiny">4dp</dimen>
+    <dimen name="margin_small">8dp</dimen>
+    <dimen name="margin_medium">16dp</dimen>
+    <dimen name="margin_large">24dp</dimen>
+    <dimen name="margin_xlarge">32dp</dimen>
+
+    <!-- Screen Padding -->
+    <dimen name="screen_padding">16dp</dimen>
+</resources>
