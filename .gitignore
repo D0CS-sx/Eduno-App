@@ -1,3 +1,6 @@
+# Ignore local SDK path file (machine-specific)
+local.properties
+
 # Built application files
 *.apk
 *.ap_
