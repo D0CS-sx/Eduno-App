@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Internet access for API calls -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Optional: For Firebase Cloud Messaging if push notifications are added -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:name=".EdunoApp"
+        android:allowBackup="true"
+        android:label="Eduno"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Eduno">
+
+        <!-- Authentication Screens -->
+        <activity android:name=".auth.LoginActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".auth.RegisterActivity"
+            android:exported="false" />
+
+        <!-- Home / Dashboard -->
+        <activity android:name=".home.HomeActivity"
+            android:exported="false" />
+
+        <!-- Notes Module -->
+        <activity android:name=".notes.NotesActivity"
+            android:exported="false" />
+
+        <!-- Tests Module -->
+        <activity android:name=".tests.TestActivity"
+            android:exported="false" />
+
+        <!-- Challenges Module -->
+        <activity android:name=".challenges.ChallengeActivity"
+            android:exported="false" />
+
+        <!-- Messaging -->
+        <activity android:name=".chat.ChatActivity"
+            android:exported="false" />
+
+    </application>
+</manifest>
