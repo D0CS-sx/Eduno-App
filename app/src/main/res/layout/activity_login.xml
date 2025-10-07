@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:padding="@dimen/screen_padding"
     tools:context=".auth.LoginActivity"
-    tools:theme="@style/Theme.Material3.DayNight.NoActionBar"> <!-- Add this line -->
+    tools:theme="@style/Theme.Material3.DayNight.NoActionBar">
 
     <!-- Logo and Header in a vertical chain for better alignment -->
     <ImageView
@@ -284,3 +284,4 @@
         app:constraint_referenced_ids="signupFormTitle,signupFormSubtitle,usernameTextInputLayoutSignup,emailTextInputLayoutSignup,passwordTextInputLayoutSignup,confirmPasswordTextInputLayoutSignup,signupButton" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
