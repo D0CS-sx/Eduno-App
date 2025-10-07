@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
-        android:name=".EdunoApp"
+        android:name="com.eduno.EdunoApp"
         android:allowBackup="true"
         android:label="Eduno"
         android:icon="@mipmap/ic_launcher"
