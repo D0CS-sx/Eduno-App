@@ -1,8 +1,8 @@
 package com.eduno
 
 import android.app.Application
-import com.eduno.BuildConfig
-import com.jakewharton.timber.Timber
+import com.eduno.BuildConfig // Import the generated BuildConfig
+import com.jakewharton.timber.Timber // Import the Timber class
 
 /**
  * Custom Application class for the Eduno app.
