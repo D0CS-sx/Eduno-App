@@ -31,4 +31,10 @@
     <color name="outline">#80000000</color> <!-- 50% black -->
     <color name="ring">#B5B5B5</color>
 
+    <!-- Accessible Accent Colors -->
+    <color name="icon_tint_yellow">#FFA000</color> <!-- Amber 700 -->
+    <color name="icon_tint_green">#388E3C</color>  <!-- Green 700 -->
+    <color name="icon_tint_purple">#7B1FA2</color> <!-- Purple 700 -->
+    <color name="trend_positive_text">#388E3C</color> <!-- Green 700 -->
+
 </resources>

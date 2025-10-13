@@ -112,7 +112,7 @@
                             android:src="@drawable/ic_trophy"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent"
-                            app:tint="#FFC107" />
+                            app:tint="@color/icon_tint_yellow" />
 
                         <TextView
                             android:id="@+id/challengesLabel"
@@ -140,7 +140,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/challenges_completed_trend"
                             android:textAppearance="@style/TextAppearance.App.BodySmall"
-                            android:textColor="#4CAF50"
+                            android:textColor="@color/trend_positive_text"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent" />
 
@@ -166,7 +166,7 @@
                             android:src="@drawable/ic_trending_up"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent"
-                            app:tint="#4CAF50" />
+                            app:tint="@color/icon_tint_green" />
 
                         <TextView
                             android:id="@+id/streakLabel"
@@ -194,7 +194,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/study_streak_trend"
                             android:textAppearance="@style/TextAppearance.App.BodySmall"
-                            android:textColor="#4CAF50"
+                            android:textColor="@color/trend_positive_text"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent" />
 
@@ -220,7 +220,7 @@
                             android:src="@drawable/ic_brain"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent"
-                            app:tint="#9C27B0" />
+                            app:tint="@color/icon_tint_purple" />
 
                         <TextView
                             android:id="@+id/summariesLabel"
@@ -248,7 +248,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/ai_summaries_trend"
                             android:textAppearance="@style/TextAppearance.App.BodySmall"
-                            android:textColor="#4CAF50"
+                            android:textColor="@color/trend_positive_text"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent" />
 
