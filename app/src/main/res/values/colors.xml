@@ -1,10 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Light Theme Colors -->
+    <color name="primary">#006d77</color>
+    <color name="onPrimary">#ffffff</color>
+    <color name="primaryContainer">#e29578</color>
+    <color name="onPrimaryContainer">#001f25</color>
+    <color name="secondary">#83c5be</color>
+    <color name="onSecondary">#ffffff</color>
+    <color name="secondaryContainer">#edf6f9</color>
+    <color name="onSecondaryContainer">#0e1f24</color>
+    <color name="tertiary">#5c5f7d</color>
+    <color name="onTertiary">#ffffff</color>
+    <color name="tertiaryContainer">#e1e0ff</color>
+    <color name="onTertiaryContainer">#191c38</color>
+    <color name="error">#ba1a1a</color>
+    <color name="onError">#ffffff</color>
+    <color name="errorContainer">#ffdad6</color>
+    <color name="onErrorContainer">#410002</color>
+    <color name="background">#f8fdff</color>
+    <color name="onBackground">#191c1d</color>
+    <color name="surface">#f8fdff</color>
+    <color name="onSurface">#191c1d</color>
+    <color name="surfaceVariant">#dde4e6</color>
+    <color name="onSurfaceVariant">#3f484a</color>
+    <color name="outline">#70797b</color>
+    <color name="inverseOnSurface">#f0f1f1</color>
+    <color name="inverseSurface">#2e3132</color>
+    <color name="inversePrimary">#83c5be</color>
+
+    <!-- Dark Theme Colors (Define these here for clarity) -->
+    <color name="primary_dark">#83c5be</color>
+    <color name="onPrimary_dark">#00363d</color>
+    <color name="primaryContainer_dark">#004f58</color>
+    <color name="onPrimaryContainer_dark">#e29578</color>
+    <color name="secondary_dark">#83c5be</color>
+    <color name="onSecondary_dark">#243438</color>
+    <color name="secondaryContainer_dark">#3a4b4f</color>
+    <color name="onSecondaryContainer_dark">#edf6f9</color>
+    <color name="tertiary_dark">#c5c4eb</color>
+    <color name="onTertiary_dark">#2e304d</color>
+    <color name="tertiaryContainer_dark">#444764</color>
+    <color name="onTertiaryContainer_dark">#e1e0ff</color>
+    <color name="error_dark">#ffb4ab</color>
+    <color name="onError_dark">#690005</color>
+    <color name="errorContainer_dark">#93000a</color>
+    <color name="onErrorContainer_dark">#ffdad6</color>
+    <color name="background_dark">#191c1d</color>
+    <color name="onBackground_dark">#e1e3e3</color>
+    <color name="surface_dark">#191c1d</color>
+    <color name="onSurface_dark">#e1e3e3</color>
+    <color name="surfaceVariant_dark">#3f484a</color>
+    <color name="onSurfaceVariant_dark">#bfc8ca</color>
+    <color name="outline_dark">#899294</color>
+    <color name="inverseOnSurface_dark">#191c1d</color>
+    <color name="inverseSurface_dark">#e1e3e3</color>
+    <color name="inversePrimary_dark">#006d77</color>
 </resources>

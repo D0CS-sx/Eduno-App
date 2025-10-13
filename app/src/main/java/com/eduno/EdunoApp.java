@@ -2,6 +2,8 @@ package com.eduno;
 
 import android.app.Application;
 import com.jakewharton.timber.Timber;
+import com.eduno.BuildConfig;
+
 
 /**
  * Custom Application class for the Eduno app.
@@ -10,7 +12,7 @@ import com.jakewharton.timber.Timber;
  */
 public class EdunoApp extends Application {
 
-    @Override
+    @java.lang.Override
     public void onCreate() {
         super.onCreate();
 

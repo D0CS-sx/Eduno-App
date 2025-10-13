@@ -1,7 +1,6 @@
 plugins {
     alias libs.plugins.android.application
-            // The google-services plugin can be applied directly
-            id 'com.google.gms.google-services'
+    alias libs.plugins.google.gms.services
 }
 
 android {
@@ -29,39 +28,34 @@ android {
     }
 
     compileOptions {
+        // Standard for modern Java projects on Android
         sourceCompatibility JavaVersion.VERSION_1_8
-                targetCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
-    // kotlinOptions block is removed entirely
 }
 
 dependencies {
-    // Firebase BoM
+    // Firebase BoM (manages Firebase dependency versions)
     implementation platform('com.google.firebase:firebase-bom:33.1.1')
+    implementation 'com.google.firebase:firebase-auth'      // Java version
+    implementation 'com.google.firebase:firebase-firestore' // Java version
 
-    // Declare Firebase dependencies (use the Java versions, not -ktx)
-    implementation 'com.google.firebase:firebase-auth'
-    implementation 'com.google.firebase:firebase-firestore'
-
-    // AndroidX & Material Design Libraries (remove -ktx versions)
-    implementation libs.androidx.core // The core library is fine, but avoid core-ktx
-            implementation 'androidx.appcompat:appcompat:1.7.0'
+    // AndroidX & Material Design Libraries
+    implementation libs.androidx.core // Correctly references the non-ktx version
+    implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
 
-    // Lifecycle Libraries (use the Java versions)
+    // Lifecycle Libraries (Java versions)
     def lifecycle_version = "2.8.3"
     implementation "androidx.lifecycle:lifecycle-viewmodel:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-livedata:$lifecycle_version"
-
-    // Coroutines are replaced with other threading models if needed.
-    // implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1" // REMOVE THIS
 
     // Timber for logging
     implementation 'com.jakewharton.timber:timber:5.0.1'
 
     // Test dependencies
     testImplementation libs.junit
-            androidTestImplementation libs.androidx.junit
-            androidTestImplementation libs.androidx.espresso.core
+    androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.androidx.espresso.core
 }
