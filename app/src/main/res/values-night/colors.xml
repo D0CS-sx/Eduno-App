@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Theme Colors -->
+    <color name="primary">#FBFBFB</color>
+    <color name="onPrimary">#2F2F2F</color>
+    <color name="primaryContainer">#3E3E3E</color>
+    <color name="onPrimaryContainer">#FBFBFB</color>
+
+    <color name="secondary">#3E3E3E</color>
+    <color name="onSecondary">#FBFBFB</color>
+    <color name="secondaryContainer">#555555</color>
+    <color name="onSecondaryContainer">#FBFBFB</color>
+
+    <color name="tertiary">#3E3E3E</color>
+    <color name="onTertiary">#FBFBFB</color>
+    <color name="tertiaryContainer">#555555</color>
+    <color name="onTertiaryContainer">#FBFBFB</color>
+
+    <color name="error">#8B3F28</color>
+    <color name="onError">#E48A5D</color>
+    <color name="errorContainer">#632B1B</color>
+    <color name="onErrorContainer">#F9DDE2</color>
+
+    <color name="background">#1D1D1D</color>
+    <color name="onBackground">#FBFBFB</color>
+    <color name="surface">#1D1D1D</color>
+    <color name="onSurface">#FBFBFB</color>
+    <color name="surfaceVariant">#3E3E3E</color>
+    <color name="onSurfaceVariant">#B5B5B5</color>
+
+    <color name="outline">#3E3E3E</color>
+    <color name="ring">#6E6E6E</color>
+
+</resources>

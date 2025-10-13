@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Standard margins -->
     <dimen name="margin_tiny">4dp</dimen>
@@ -8,4 +9,17 @@
 
     <!-- Screen Padding -->
     <dimen name="screen_padding">16dp</dimen>
+
+    <!-- Corner Radius -->
+    <dimen name="radius_sm">6dp</dimen>
+    <dimen name="radius_md">8dp</dimen>
+    <dimen name="radius_lg">10dp</dimen>
+    <dimen name="radius_xl">14dp</dimen>
+
+    <!-- Font Sizes -->
+    <dimen name="text_size_base">16sp</dimen>
+    <dimen name="text_size_lg">18sp</dimen>
+    <dimen name="text_size_xl">20sp</dimen>
+    <dimen name="text_size_2xl">24sp</dimen>
+
 </resources>

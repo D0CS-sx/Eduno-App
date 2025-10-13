@@ -1,5 +1,5 @@
 # Eduno-App
-**Eduno** is a collaborative, AI-powered mobile application designed to enhance education for both students and teachers. Built with **Kotlin** in **Android Studio**, it uses **Firebase** for backend services and **OpenAI's GPT API** for AI capabilities.
+**Eduno** is a collaborative, AI-powered mobile application designed to enhance education for both students and teachers. Built with **Java** in **Android Studio**, it uses **Firebase** for backend services and **OpenAI's GPT API** for AI capabilities.
 
 ---
 
@@ -39,11 +39,43 @@
 
 ---
 
+## UI Development Guide
+
+To maintain a consistent and professional look across all screens, please follow these guidelines when creating new UI layouts:
+
+1.  **Use the Application Theme**: The root layout of every new activity or fragment should be styled with our app's main theme, `Theme.Eduno`. This is automatically handled if you're creating a new activity through Android Studio's templates, but it's good practice to double-check.
+
+2.  **Use `tools:theme` for Previews**: To get a more accurate design-time preview in the layout editor, add `tools:theme="@style/Theme.Eduno"` to your root layout. This won't affect the final compiled app, but it will help you design with the correct theme in mind.
+
+3.  **Use `dimens` for Spacing**: For all margins and padding, please use the predefined values in `app/src/main/res/values/dimens.xml`. This ensures consistent spacing throughout the app.
+
+4.  **Use `strings` for Text**: All user-facing text should be defined as string resources in `app/src/main/res/values/strings.xml`. This is essential for internationalization and makes it easier to manage text.
+
+**Example of a New Layout File:**
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="@dimen/screen_padding"
+    tools:context=".your.new.Activity"
+    tools:theme="@style/Theme.Eduno">
+
+    <!-- Your UI elements go here -->
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+```
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
 |-------|------------|
-| Frontend | Kotlin (Jetpack Compose or XML), Android Studio |
+| Frontend | Java (XML), Android Studio |
 | Backend | Firebase Firestore, Firebase Auth, OpenAI GPT API |
 | Design | Material Design 3, Dark Mode, Flat UI |
 | Exporting | PDF/Word export support (Apache POI, iText, or Android's PDFDocument) |
