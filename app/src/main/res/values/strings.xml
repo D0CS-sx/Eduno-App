@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App & Login Header -->
     <string name="app_name">Eduno Platform</string>
@@ -23,4 +24,48 @@
     <string name="hint_email">Email</string>
     <string name="hint_confirm_password">Confirm Password</string>
     <string name="signup_button_text">Create Account</string>
+
+    <!-- Home Page -->
+    <string name="home_welcome">Welcome back, Alex!</string>
+    <string name="home_subtitle">Ready to learn something new today?</string>
+    <string name="quick_stats">Quick Stats</string>
+    <string name="challenges_completed">Challenges Completed</string>
+    <string name="challenges_completed_value">12</string>
+    <string name="challenges_completed_trend">+3 this week</string>
+    <string name="study_streak">Study Streak</string>
+    <string name="study_streak_value">7 days</string>
+    <string name="study_streak_trend">Keep going!</string>
+    <string name="ai_summaries">AI Summaries</string>
+    <string name="ai_summaries_value">45</string>
+    <string name="ai_summaries_trend">+8 today</string>
+    <string name="learning_hub">Learning Hub</string>
+    <string name="collaboration_room">Collaboration Room</string>
+    <string name="collaboration_room_desc">Chat with classmates and teachers</string>
+    <string name="challenges">Challenges</string>
+    <string name="challenges_desc">Solo and group learning challenges</string>
+    <string name="notes_tool">Notes Tool</string>
+    <string name="notes_tool_desc">Summarize notes</string>
+    <string name="test_generator">Test Generator</string>
+    <string name="test_generator_desc">Generate exam style questions</string>
+    <string name="recent_activity">Recent Activity</string>
+    <string name="sample_notification_text">New challenge available: 'Math Mastery'</string>
+    <string name="sample_notification_time">5 min ago</string>
+    <string name="view_all_notifications">View All Notifications</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home_title">Home</string>
+    <string name="nav_chat_title">Chat</string>
+    <string name="nav_challenges_title">Challenges</string>
+    <string name="nav_notes_title">Notes</string>
+    <string name="nav_tests_title">Tests</string>
+
+    <!-- Home Page Content Descriptions -->
+    <string name="cd_notification_icon">Notifications</string>
+    <string name="cd_trophy_icon">Trophy Icon</string>
+    <string name="cd_streak_icon">Trending Up Icon</string>
+    <string name="cd_summaries_icon">Brain Icon</string>
+    <string name="cd_collaboration_icon">Collaboration Icon</string>
+    <string name="cd_challenges_icon">Challenges Icon</string>
+    <string name="cd_notes_icon">Notes Icon</string>
+    <string name="cd_tests_icon">Tests Icon</string>
 </resources>
