@@ -4,5 +4,5 @@
         android:type="linear"
         android:angle="0"
         android:startColor="?attr/colorPrimary"
-        android:endColor="?attr/colorPrimaryVariant" />
+        android:endColor="?attr/colorPrimaryContainer" />
 </shape>
