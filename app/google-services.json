@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "125401902565",
+    "project_id": "eduno-733ce",
+    "storage_bucket": "eduno-733ce.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:125401902565:android:930f0f687214cfe3d7930c",
+        "android_client_info": {
+          "package_name": "com.eduno"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDht_N-OKyALDp1Bp-DnS0jcGb2w7jbNIM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:125401902565:android:15136e723f1a5532d7930c",
+        "android_client_info": {
+          "package_name": "com.example.myapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDht_N-OKyALDp1Bp-DnS0jcGb2w7jbNIM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
