@@ -2,20 +2,60 @@ package com.eduno.home;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
+import android.widget.ImageView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+
 import com.eduno.R;
 import com.eduno.notes.NotesActivity;
 import com.eduno.tests.TestActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.navigation.NavigationView;
 
 public class HomeActivity extends AppCompatActivity {
+
+    private DrawerLayout drawerLayout;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
+
+        drawerLayout = findViewById(R.id.drawer_layout);
+
+        ImageView notificationIcon = findViewById(R.id.notificationIcon);
+        notificationIcon.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.END));
+
+        MaterialButton viewAllNotificationsButton = findViewById(R.id.viewAllNotificationsButton);
+        viewAllNotificationsButton.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.END));
+
+        NavigationView navigationView = findViewById(R.id.nav_view);
+        navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
+            @Override
+            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+                // Handle navigation view item clicks here.
+                int id = item.getItemId();
+
+                if (id == R.id.nav_new_member_invite) {
+                    Toast.makeText(HomeActivity.this, "New member invite clicked", Toast.LENGTH_SHORT).show();
+                } else if (id == R.id.nav_group_challenge_invite) {
+                    Toast.makeText(HomeActivity.this, "Group challenge invite clicked", Toast.LENGTH_SHORT).show();
+                } else if (id == R.id.nav_daily_solo_challenge) {
+                    Toast.makeText(HomeActivity.this, "Daily solo challenge clicked", Toast.LENGTH_SHORT).show();
+                }
+
+                drawerLayout.closeDrawer(GravityCompat.END);
+                return true;
+            }
+        });
 
         MaterialCardView collaborationCard = findViewById(R.id.collaborationCard);
         MaterialCardView challengesCard = findViewById(R.id.challengesCard);
@@ -59,5 +99,14 @@ public class HomeActivity extends AppCompatActivity {
             }
             return false;
         });
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (drawerLayout.isDrawerOpen(GravityCompat.END)) {
+            drawerLayout.closeDrawer(GravityCompat.END);
+        } else {
+            super.onBackPressed();
+        }
     }
 }

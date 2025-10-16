@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/group_invites">
+        <item
+            android:id="@+id/nav_new_member_invite"
+            android:title="New Member Invite" />
+        <item
+            android:id="@+id/nav_group_challenge_invite"
+            android:title="Group Challenge Invite" />
+    </group>
+    <group android:id="@+id/group_reminders">
+        <item
+            android:id="@+id/nav_daily_solo_challenge"
+            android:title="Daily Solo Challenge Reminder" />
+    </group>
+</menu>
