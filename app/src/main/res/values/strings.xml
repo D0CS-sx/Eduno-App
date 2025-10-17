@@ -68,4 +68,16 @@
     <string name="cd_challenges_icon">Challenges Icon</string>
     <string name="cd_notes_icon">Notes Icon</string>
     <string name="cd_tests_icon">Tests Icon</string>
+
+    <!-- Notes Page Strings -->
+
+    <!-- Buttons & Inputs -->
+    <string name="upload_new_note">Upload New Note</string>
+    <string name="note_name_hint">Enter Note Name</string>
+    <string name="browse_file">Browse</string>
+    <string name="save_note">Save Note</string>
+
+    <!-- Notes List -->
+    <string name="notes_list_placeholder">Your uploaded notes will appear here</string>
+
 </resources>
