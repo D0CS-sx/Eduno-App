@@ -79,5 +79,6 @@
 
     <!-- Notes List -->
     <string name="notes_list_placeholder">Your uploaded notes will appear here</string>
+    <string name="cd_notes_scroll_view">A scrollable list of your notes.</string>
 
 </resources>

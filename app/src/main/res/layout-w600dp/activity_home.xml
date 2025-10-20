@@ -230,7 +230,7 @@
                                 android:id="@+id/summariesIcon"
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
-                                android:android.contentDescription="@string/cd_summaries_icon"
+                                android:contentDescription="@string/cd_summaries_icon"
                                 android:src="@drawable/ic_brain"
                                 app:layout_constraintStart_toStartOf="parent"
                                 app:layout_constraintTop_toTopOf="parent"
