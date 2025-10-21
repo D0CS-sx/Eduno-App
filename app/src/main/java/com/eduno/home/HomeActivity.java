@@ -32,10 +32,10 @@ public class HomeActivity extends AppCompatActivity {
         drawerLayout = findViewById(R.id.drawer_layout);
 
         ImageView notificationIcon = findViewById(R.id.notificationIcon);
-        notificationIcon.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.END));
+        notificationIcon.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
 
         MaterialButton viewAllNotificationsButton = findViewById(R.id.viewAllNotificationsButton);
-        viewAllNotificationsButton.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.END));
+        viewAllNotificationsButton.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
 
         NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
@@ -52,7 +52,7 @@ public class HomeActivity extends AppCompatActivity {
                     Toast.makeText(HomeActivity.this, "Daily solo challenge clicked", Toast.LENGTH_SHORT).show();
                 }
 
-                drawerLayout.closeDrawer(GravityCompat.END);
+                drawerLayout.closeDrawer(GravityCompat.START);
                 return true;
             }
         });
@@ -103,8 +103,8 @@ public class HomeActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        if (drawerLayout.isDrawerOpen(GravityCompat.END)) {
-            drawerLayout.closeDrawer(GravityCompat.END);
+        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            drawerLayout.closeDrawer(GravityCompat.START);
         } else {
             super.onBackPressed();
         }

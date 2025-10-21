@@ -42,6 +42,7 @@ public class NotesActivity extends AppCompatActivity {
         // Hide upload form initially
         uploadForm.setVisibility(View.GONE);
 
+        viewModel = new ViewModelProvider(this).get(NotesViewModel.class);
 
         // Observe notes LiveData
         viewModel.getNotesLiveData().observe(this, this::displayNotes);
