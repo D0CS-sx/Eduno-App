@@ -6,15 +6,17 @@ public class Note {
     private String title;
     private String downloadUrl;
     private long timestamp;
+    private String content; // NEW: store the actual note content
 
     public Note() {} // Firebase needs empty constructor
 
-    public Note(String id, String userId, String title, String downloadUrl, long timestamp) {
+    public Note(String id, String userId, String title, String downloadUrl, long timestamp, String content) {
         this.id = id;
         this.userId = userId;
         this.title = title;
         this.downloadUrl = downloadUrl;
         this.timestamp = timestamp;
+        this.content = content;
     }
 
     // Getters & Setters
@@ -32,4 +34,7 @@ public class Note {
 
     public long getTimestamp() { return timestamp; }
     public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
+
+    public String getContent() { return content; } // NEW getter
+    public void setContent(String content) { this.content = content; } // NEW setter
 }
