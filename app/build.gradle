@@ -39,6 +39,7 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:33.1.1')
     implementation 'com.google.firebase:firebase-auth'      // Java version
     implementation 'com.google.firebase:firebase-firestore' // Java version
+    implementation 'com.google.firebase:firebase-storage'
 
     // AndroidX & Material Design Libraries
     implementation libs.androidx.core

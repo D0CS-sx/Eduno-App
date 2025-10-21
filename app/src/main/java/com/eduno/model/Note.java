@@ -2,33 +2,34 @@ package com.eduno.model;
 
 public class Note {
     private String id;
-    private String content;
+    private String userId;
+    private String title;
+    private String downloadUrl;
+    private long timestamp;
 
-    // No-arg constructor required by Firebase
-    public Note() {
-    }
+    public Note() {} // Firebase needs empty constructor
 
-    // Constructor for dummy data / easier initialization
-    public Note(String id, String content) {
+    public Note(String id, String userId, String title, String downloadUrl, long timestamp) {
         this.id = id;
-        this.content = content;
+        this.userId = userId;
+        this.title = title;
+        this.downloadUrl = downloadUrl;
+        this.timestamp = timestamp;
     }
 
-    // Getters and setters
-    public String getId() {
-        return id;
-    }
+    // Getters & Setters
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-    public void setId(String id) {
-        this.id = id;
-    }
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 
-    public String getContent() {
-        return content;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public void setContent(String content) {
-        this.content = content;
-    }
+    public String getDownloadUrl() { return downloadUrl; }
+    public void setDownloadUrl(String downloadUrl) { this.downloadUrl = downloadUrl; }
+
+    public long getTimestamp() { return timestamp; }
+    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
 }
-
