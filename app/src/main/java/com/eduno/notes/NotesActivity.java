@@ -12,7 +12,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.eduno.R;
@@ -66,12 +65,16 @@ public class NotesActivity extends AppCompatActivity {
         // Save note button
         btnSaveNote.setOnClickListener(view -> {
             String noteName = etNoteName.getText().toString().trim();
+
             if (noteName.isEmpty() || selectedFileUri == null) {
                 Toast.makeText(this, "Enter note name and select a file", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            viewModel.uploadNote(selectedFileUri, noteName, new NotesRepository.UploadCallback() {
+            // Extract text from PDF or file and pass it as noteContent
+            String noteContent = PdfUtils.extractTextFromPdf(this, selectedFileUri);
+
+            viewModel.uploadNote(selectedFileUri, noteName, noteContent, new NotesRepository.UploadCallback() {
                 @Override
                 public void onUploadSuccess() {
                     Toast.makeText(NotesActivity.this, "Note uploaded!", Toast.LENGTH_SHORT).show();
@@ -100,7 +103,7 @@ public class NotesActivity extends AppCompatActivity {
         }
     }
 
-    // Display notes from Firebase (using Note model)
+    // Display notes from Firebase
     private void displayNotes(List<Note> notes) {
         notesContainer.removeAllViews();
         for (Note note : notes) {
