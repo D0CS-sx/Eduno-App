@@ -81,4 +81,12 @@
     <string name="notes_list_placeholder">Your uploaded notes will appear here</string>
     <string name="cd_notes_scroll_view">A scrollable list of your notes.</string>
 
+    <!-- Tests Marks -->
+    <string-array name="marks_options">
+        <item>25</item>
+        <item>50</item>
+        <item>75</item>
+        <item>100</item>
+    </string-array>
+
 </resources>

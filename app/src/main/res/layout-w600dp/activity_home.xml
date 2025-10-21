@@ -362,7 +362,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_columnWeight="1"
-                            android:layout_marginEnd="@dimen/margin_small"
+                            android.layout_marginEnd="@dimen/margin_small"
                             app:cardCornerRadius="@dimen/radius_lg">
 
                             <LinearLayout
