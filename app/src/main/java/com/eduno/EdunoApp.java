@@ -18,7 +18,7 @@ public class EdunoApp extends Application {
         // debug tree that logs to Logcat. For release builds, you might
         // want to plant a different tree that logs to a crash reporting service.
         if (BuildConfig.DEBUG) {
-            Timber.plant(new Timber.DebugTree());
+            Timber.Forest.plant(new Timber.DebugTree());
         }
 
         // You can add other global initializations here

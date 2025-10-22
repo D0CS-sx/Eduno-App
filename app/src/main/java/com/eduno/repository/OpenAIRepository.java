@@ -2,6 +2,7 @@ package com.eduno.repository;
 
 import androidx.annotation.NonNull;
 
+import com.eduno.BuildConfig;
 import com.eduno.model.Challenge;
 import com.eduno.model.Note;
 import com.eduno.network.OpenAIService;
@@ -26,7 +27,6 @@ import timber.log.Timber;
 
 public class OpenAIRepository {
 
-    private static final String OPENAI_API_KEY = "YOUR_API_KEY";
     private static final String OPENAI_BASE_URL = "https://api.openai.com/";
 
     private final OpenAIService openAIService;
@@ -41,7 +41,7 @@ public class OpenAIRepository {
         httpClient.addInterceptor(chain -> {
             okhttp3.Request original = chain.request();
             okhttp3.Request request = original.newBuilder()
-                    .header("Authorization", "Bearer " + OPENAI_API_KEY)
+                    .header("Authorization", "Bearer " + BuildConfig.OPENAI_API_KEY)
                     .method(original.method(), original.body())
                     .build();
             return chain.proceed(request);
