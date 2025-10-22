@@ -1,40 +1,90 @@
 package com.eduno.model;
 
+import com.google.firebase.firestore.Exclude;
+import com.google.firebase.firestore.PropertyName;
+import com.google.firebase.firestore.ServerTimestamp;
+import java.util.Date;
+
+/**
+ * Represents a note in the Firestore database.
+ */
 public class Note {
+    @Exclude
     private String id;
-    private String userId;
+    private String ownerUid;
+    private String storagePath;
     private String title;
-    private String downloadUrl;
-    private long timestamp;
-    private String content; // NEW: store the actual note content
+    @ServerTimestamp
+    private Date uploadedAt;
 
-    public Note() {} // Firebase needs empty constructor
+    // This field is for local use and will not be saved to Firestore
+    private String content;
 
-    public Note(String id, String userId, String title, String downloadUrl, long timestamp, String content) {
-        this.id = id;
-        this.userId = userId;
+    public Note() {}
+
+    public Note(String ownerUid, String storagePath, String title) {
+        this.ownerUid = ownerUid;
+        this.storagePath = storagePath;
         this.title = title;
-        this.downloadUrl = downloadUrl;
-        this.timestamp = timestamp;
-        this.content = content;
     }
 
-    // Getters & Setters
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    // Getters
+    @Exclude
+    public String getId() {
+        return id;
+    }
 
-    public String getUserId() { return userId; }
-    public void setUserId(String userId) { this.userId = userId; }
+    @PropertyName("owneruid")
+    public String getOwnerUid() {
+        return ownerUid;
+    }
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    @PropertyName("storagePath")
+    public String getStoragePath() {
+        return storagePath;
+    }
 
-    public String getDownloadUrl() { return downloadUrl; }
-    public void setDownloadUrl(String downloadUrl) { this.downloadUrl = downloadUrl; }
+    public String getTitle() {
+        return title;
+    }
 
-    public long getTimestamp() { return timestamp; }
-    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
+    @PropertyName("uploadedAt")
+    public Date getUploadedAt() {
+        return uploadedAt;
+    }
 
-    public String getContent() { return content; } // NEW getter
-    public void setContent(String content) { this.content = content; } // NEW setter
+    @Exclude
+    public String getContent() {
+        return content;
+    }
+
+    // Setters
+    @Exclude
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    @PropertyName("owneruid")
+    public void setOwnerUid(String ownerUid) {
+        this.ownerUid = ownerUid;
+    }
+
+    @PropertyName("storagePath")
+    public void setStoragePath(String storagePath) {
+        this.storagePath = storagePath;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    @PropertyName("uploadedAt")
+    public void setUploadedAt(Date uploadedAt) {
+        this.uploadedAt = uploadedAt;
+    }
+
+    @Exclude
+    public void setContent(String content) {
+        this.content = content;
+    }
 }

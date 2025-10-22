@@ -27,8 +27,8 @@ public class NotesViewModel extends ViewModel {
         repository.getNotes(notes -> notesLiveData.postValue(notes));
     }
 
-    public void uploadNote(Uri fileUri, String noteTitle, String noteContent, NotesRepository.UploadCallback callback) {
-        repository.uploadNote(fileUri, noteTitle, noteContent, new NotesRepository.UploadCallback() {
+    public void uploadNote(Uri fileUri, String noteTitle, NotesRepository.UploadCallback callback) {
+        repository.uploadNote(fileUri, noteTitle, new NotesRepository.UploadCallback() {
             @Override
             public void onUploadSuccess() {
                 loadNotes(); // refresh notes after upload

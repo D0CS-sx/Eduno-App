@@ -2,11 +2,7 @@ package com.eduno.notes;
 
 import android.net.Uri;
 
-import androidx.annotation.NonNull;
-
 import com.eduno.model.Note;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -32,8 +28,8 @@ public class NotesRepository {
         void onUploadFailure(Exception e);
     }
 
-    // Upload note file and save metadata + content
-    public void uploadNote(Uri fileUri, String noteTitle, String noteContent, UploadCallback callback) {
+    // Upload note file and save metadata
+    public void uploadNote(Uri fileUri, String noteTitle, UploadCallback callback) {
         if (auth.getCurrentUser() == null) {
             callback.onUploadFailure(new Exception("User not logged in"));
             return;
@@ -42,19 +38,17 @@ public class NotesRepository {
         String userId = auth.getCurrentUser().getUid();
         String noteId = UUID.randomUUID().toString();
         StorageReference fileRef = storage.getReference()
-                .child("notes/" + userId + "/" + noteId + "_" + noteTitle);
+                .child("notes/" + userId + "/" + noteId);
 
         // Upload file to Firebase Storage
         fileRef.putFile(fileUri)
-                .addOnSuccessListener(taskSnapshot -> fileRef.getDownloadUrl().addOnSuccessListener(uri -> {
-                    // Create Note object with content
+                .addOnSuccessListener(taskSnapshot -> {
+                    String storagePath = fileRef.getPath();
+
                     Note note = new Note(
-                            noteId,
                             userId,
-                            noteTitle,
-                            uri.toString(),
-                            System.currentTimeMillis(),
-                            noteContent
+                            storagePath,
+                            noteTitle
                     );
 
                     // Save Note metadata to Firestore
@@ -63,7 +57,7 @@ public class NotesRepository {
                             .addOnSuccessListener(unused -> callback.onUploadSuccess())
                             .addOnFailureListener(callback::onUploadFailure);
 
-                }).addOnFailureListener(callback::onUploadFailure))
+                })
                 .addOnFailureListener(callback::onUploadFailure);
     }
 
@@ -77,13 +71,14 @@ public class NotesRepository {
         String userId = auth.getCurrentUser().getUid();
 
         db.collection("notes")
-                .whereEqualTo("userId", userId)
+                .whereEqualTo("owneruid", userId)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     List<Note> notes = new ArrayList<>();
                     for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                         Note note = doc.toObject(Note.class);
                         if (note != null) {
+                            note.setId(doc.getId());
                             notes.add(note);
                         }
                     }
@@ -100,7 +95,7 @@ public class NotesRepository {
         }
 
         // Delete file from Storage
-        StorageReference fileRef = storage.getReferenceFromUrl(note.getDownloadUrl());
+        StorageReference fileRef = storage.getReference(note.getStoragePath());
         fileRef.delete()
                 .addOnSuccessListener(unused -> {
                     // Delete Firestore document

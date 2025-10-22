@@ -1,5 +1,6 @@
 package com.eduno.model;
 
+import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.ServerTimestamp;
 import java.util.Date;
 
@@ -10,15 +11,19 @@ public class User {
     private String name;
     private String email;
     private int streak;
-    private Date lastChallenge;
+    private Date lastChallengeDate;
     @ServerTimestamp
     private Date joinDate;
+
+    public User() {
+        // Required for Firestore
+    }
+
     public User(String name, String email) {
         this.name = name;
         this.email = email;
         this.streak = 0;
-        this.lastChallenge = null;
-        this.joinDate = new Date(); // Will be replaced by servers timestamp
+        this.lastChallengeDate = null;
     }
 
     // Getters
@@ -34,10 +39,12 @@ public class User {
         return streak;
     }
 
-    public Date getLastChallenge() {
-        return lastChallenge;
+    @PropertyName("lastchallengedate")
+    public Date getLastChallengeDate() {
+        return lastChallengeDate;
     }
 
+    @PropertyName("join_date")
     public Date getJoinDate() {
         return joinDate;
     }
@@ -55,10 +62,12 @@ public class User {
         this.streak = streak;
     }
 
-    public void setLastChallenge(Date lastChallenge) {
-        this.lastChallenge = lastChallenge;
+    @PropertyName("lastchallengedate")
+    public void setLastChallengeDate(Date lastChallengeDate) {
+        this.lastChallengeDate = lastChallengeDate;
     }
 
+    @PropertyName("join_date")
     public void setJoinDate(Date joinDate) {
         this.joinDate = joinDate;
     }

@@ -71,10 +71,9 @@ public class NotesActivity extends AppCompatActivity {
                 return;
             }
 
-            // Extract text from PDF or file and pass it as noteContent
-            String noteContent = PdfUtils.extractTextFromPdf(this, selectedFileUri);
-
-            viewModel.uploadNote(selectedFileUri, noteName, noteContent, new NotesRepository.UploadCallback() {
+            // CORRECTED: The note's content is the file itself (selectedFileUri), so we only pass the URI and the title.
+            // The repository handles uploading the file to Firebase Storage and saving the metadata (including the storage path) to Firestore.
+            viewModel.uploadNote(selectedFileUri, noteName, new NotesRepository.UploadCallback() {
                 @Override
                 public void onUploadSuccess() {
                     Toast.makeText(NotesActivity.this, "Note uploaded!", Toast.LENGTH_SHORT).show();
