@@ -2,8 +2,10 @@ package com.eduno.tests;
 
 import android.content.Context;
 
+import com.eduno.model.Note;
 import com.eduno.notes.NotesRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TestRepository {
@@ -21,7 +23,13 @@ public class TestRepository {
 
     // Fetch notes from NotesRepository
     public void loadNotes(NotesLoadedCallback callback) {
-        notesRepository.getNotes(callback::onNotesLoaded);
+        notesRepository.getNotes(notes -> {
+            List<String> noteContents = new ArrayList<>();
+            for (Note note : notes) {
+                noteContents.add(note.getContent());
+            }
+            callback.onNotesLoaded(noteContents);
+        });
     }
 
     // Generate a test (for now, simple mock logic)
