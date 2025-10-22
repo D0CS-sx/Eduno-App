@@ -71,7 +71,7 @@ public class NotesActivity extends AppCompatActivity {
                 return;
             }
 
-            // CORRECTED: The note's content is the file itself (selectedFileUri), so we only pass the URI and the title.
+            // The note's content is the file itself (selectedFileUri), so we only pass the URI and the title.
             // The repository handles uploading the file to Firebase Storage and saving the metadata (including the storage path) to Firestore.
             viewModel.uploadNote(selectedFileUri, noteName, new NotesRepository.UploadCallback() {
                 @Override

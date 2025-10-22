@@ -26,8 +26,7 @@ import timber.log.Timber;
 
 public class OpenAIRepository {
 
-    // Replace this with your actual Render URL
-    private static final String OPENAI_BASE_URL = "https://your-render-app.onrender.com/";
+    private static final String OPENAI_BASE_URL = "https://eduno-app.onrender.com/";
 
     private final OpenAIService openAIService;
 
