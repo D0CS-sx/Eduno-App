@@ -3,6 +3,8 @@ package com.eduno.notes;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -18,6 +20,8 @@ import com.eduno.R;
 import com.eduno.model.Note;
 
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class NotesActivity extends AppCompatActivity {
 
@@ -63,30 +67,51 @@ public class NotesActivity extends AppCompatActivity {
         });
 
         // Save note button
-        btnSaveNote.setOnClickListener(view -> {
-            String noteName = etNoteName.getText().toString().trim();
+        btnSaveNote.setOnClickListener(view -> saveNote());
+    }
 
-            if (noteName.isEmpty() || selectedFileUri == null) {
-                Toast.makeText(this, "Enter note name and select a file", Toast.LENGTH_SHORT).show();
-                return;
-            }
+    private void saveNote() {
+        String noteName = etNoteName.getText().toString().trim();
 
-            // Extract text from PDF or file and pass it as noteContent
+        if (noteName.isEmpty() || selectedFileUri == null) {
+            Toast.makeText(this, "Enter note name and select a file", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Disable the save button to prevent multiple clicks
+        btnSaveNote.setEnabled(false);
+
+        // Move PDF extraction to a background thread
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Handler handler = new Handler(Looper.getMainLooper());
+
+        executor.execute(() -> {
+            // Background work
             String noteContent = PdfUtils.extractTextFromPdf(this, selectedFileUri);
 
-            viewModel.uploadNote(selectedFileUri, noteName, noteContent, new NotesRepository.UploadCallback() {
-                @Override
-                public void onUploadSuccess() {
-                    Toast.makeText(NotesActivity.this, "Note uploaded!", Toast.LENGTH_SHORT).show();
-                    etNoteName.setText("");
-                    uploadForm.setVisibility(View.GONE);
-                    selectedFileUri = null;
+            handler.post(() -> {
+                // UI-related work
+                btnSaveNote.setEnabled(true); // Re-enable the button
+
+                if (noteContent == null) {
+                    Toast.makeText(this, "Failed to extract content from PDF.", Toast.LENGTH_LONG).show();
+                    return;
                 }
 
-                @Override
-                public void onUploadFailure(Exception e) {
-                    Toast.makeText(NotesActivity.this, "Upload failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                }
+                viewModel.uploadNote(selectedFileUri, noteName, noteContent, new NotesRepository.UploadCallback() {
+                    @Override
+                    public void onUploadSuccess() {
+                        Toast.makeText(NotesActivity.this, "Note uploaded!", Toast.LENGTH_SHORT).show();
+                        etNoteName.setText("");
+                        uploadForm.setVisibility(View.GONE);
+                        selectedFileUri = null;
+                    }
+
+                    @Override
+                    public void onUploadFailure(Exception e) {
+                        Toast.makeText(NotesActivity.this, "Upload failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
             });
         });
     }
