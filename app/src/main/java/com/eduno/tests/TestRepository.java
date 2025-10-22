@@ -24,13 +24,13 @@ public class TestRepository {
     // Fetch notes from NotesRepository
     public void loadNotes(NotesLoadedCallback callback) {
         notesRepository.getNotes(notes -> {
-            List<String> noteContents = new ArrayList<>();
+            List<String> noteTitles = new ArrayList<>();
             for (Note note : notes) {
-                if (note.getContent() != null) {
-                    noteContents.add(note.getContent());
+                if (note.getTitle() != null && !note.getTitle().isEmpty()) {
+                    noteTitles.add(note.getTitle());
                 }
             }
-            callback.onNotesLoaded(noteContents);
+            callback.onNotesLoaded(noteTitles);
         });
     }
 
@@ -54,4 +54,5 @@ public class TestRepository {
         testContent.append("End of Test.\n");
         return testContent.toString();
     }
+
 }

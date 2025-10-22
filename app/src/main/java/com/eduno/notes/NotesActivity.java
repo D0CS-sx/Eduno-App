@@ -7,7 +7,9 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -71,8 +73,6 @@ public class NotesActivity extends AppCompatActivity {
                 return;
             }
 
-            // The note's content is the file itself (selectedFileUri), so we only pass the URI and the title.
-            // The repository handles uploading the file to Firebase Storage and saving the metadata (including the storage path) to Firestore.
             viewModel.uploadNote(selectedFileUri, noteName, new NotesRepository.UploadCallback() {
                 @Override
                 public void onUploadSuccess() {
@@ -90,7 +90,6 @@ public class NotesActivity extends AppCompatActivity {
         });
     }
 
-    // Handle file chooser result properly
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -106,11 +105,38 @@ public class NotesActivity extends AppCompatActivity {
     private void displayNotes(List<Note> notes) {
         notesContainer.removeAllViews();
         for (Note note : notes) {
+            RelativeLayout layout = new RelativeLayout(this);
+            layout.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.WRAP_CONTENT));
+
             TextView tv = new TextView(this);
             tv.setText(note.getTitle());
             tv.setTextSize(16);
             tv.setPadding(16, 16, 16, 16);
-            notesContainer.addView(tv);
+
+            ImageButton deleteButton = new ImageButton(this);
+            deleteButton.setImageResource(android.R.drawable.ic_delete);
+            RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.WRAP_CONTENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
+            params.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
+            params.addRule(RelativeLayout.CENTER_VERTICAL);
+            deleteButton.setLayoutParams(params);
+
+            deleteButton.setOnClickListener(v -> {
+                viewModel.deleteNote(note, new NotesRepository.UploadCallback() {
+                    @Override
+                    public void onUploadSuccess() {
+                        Toast.makeText(NotesActivity.this, "Note deleted", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onUploadFailure(Exception e) {
+                        Toast.makeText(NotesActivity.this, "Failed to delete note: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            });
+
+            layout.addView(tv);
+            layout.addView(deleteButton);
+            notesContainer.addView(layout);
         }
     }
 }

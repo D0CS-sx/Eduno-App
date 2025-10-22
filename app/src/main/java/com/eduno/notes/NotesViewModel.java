@@ -41,4 +41,19 @@ public class NotesViewModel extends ViewModel {
             }
         });
     }
+
+    public void deleteNote(Note note, NotesRepository.UploadCallback callback) {
+        repository.deleteNote(note, new NotesRepository.UploadCallback() {
+            @Override
+            public void onUploadSuccess() {
+                loadNotes(); // Refresh notes after deletion
+                callback.onUploadSuccess();
+            }
+
+            @Override
+            public void onUploadFailure(Exception e) {
+                callback.onUploadFailure(e);
+            }
+        });
+    }
 }
