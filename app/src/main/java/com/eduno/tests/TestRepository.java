@@ -26,7 +26,9 @@ public class TestRepository {
         notesRepository.getNotes(notes -> {
             List<String> noteContents = new ArrayList<>();
             for (Note note : notes) {
-                noteContents.add(note.getContent());
+                if (note.getContent() != null) {
+                    noteContents.add(note.getContent());
+                }
             }
             callback.onNotesLoaded(noteContents);
         });
