@@ -2,7 +2,6 @@ package com.eduno.repository;
 
 import androidx.annotation.NonNull;
 
-import com.eduno.BuildConfig;
 import com.eduno.model.Challenge;
 import com.eduno.model.Note;
 import com.eduno.network.OpenAIService;
@@ -27,7 +26,8 @@ import timber.log.Timber;
 
 public class OpenAIRepository {
 
-    private static final String OPENAI_BASE_URL = "https://api.openai.com/";
+    // Replace this with your actual Render URL
+    private static final String OPENAI_BASE_URL = "https://your-render-app.onrender.com/";
 
     private final OpenAIService openAIService;
 
@@ -37,20 +37,9 @@ public class OpenAIRepository {
     }
 
     public OpenAIRepository() {
-        OkHttpClient.Builder httpClient = new OkHttpClient.Builder();
-        httpClient.addInterceptor(chain -> {
-            okhttp3.Request original = chain.request();
-            okhttp3.Request request = original.newBuilder()
-                    .header("Authorization", "Bearer " + BuildConfig.OPENAI_API_KEY)
-                    .method(original.method(), original.body())
-                    .build();
-            return chain.proceed(request);
-        });
-
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(OPENAI_BASE_URL)
                 .addConverterFactory(GsonConverterFactory.create())
-                .client(httpClient.build())
                 .build();
 
         openAIService = retrofit.create(OpenAIService.class);
@@ -110,13 +99,7 @@ public class OpenAIRepository {
         MediaType JSON = MediaType.get("application/json; charset=utf-8");
         JSONObject jsonObject = new JSONObject();
         try {
-            jsonObject.put("model", "gpt-3.5-turbo");
-            JSONArray messages = new JSONArray();
-            JSONObject message = new JSONObject();
-            message.put("role", "user");
-            message.put("content", prompt);
-            messages.put(message);
-            jsonObject.put("messages", messages);
+            jsonObject.put("prompt", prompt);
         } catch (JSONException e) {
             Timber.e(e, "Failed to create request body");
         }
