@@ -5,7 +5,9 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
@@ -25,6 +27,7 @@ import com.eduno.R;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -40,7 +43,6 @@ public class TestActivity extends AppCompatActivity {
     private ArrayAdapter<String> notesAdapter;
     private List<String> notesList = new ArrayList<>();
 
-    // Executor for background tasks
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
@@ -87,7 +89,6 @@ public class TestActivity extends AppCompatActivity {
             return;
         }
 
-        // Run AIService in background
         Toast.makeText(this, "Generating test, please wait...", Toast.LENGTH_SHORT).show();
         executor.execute(() -> {
             String testContent = testViewModel.generateTest(selectedNotes, totalMarks, "Teacher", "Name");
@@ -115,23 +116,33 @@ public class TestActivity extends AppCompatActivity {
 
         Paint paint = new Paint();
         int marginLeft = 50;
-        int y = 70;
+        int y = 50;
 
-        Bitmap logo = BitmapFactory.decodeResource(getResources(), R.drawable.ic_launcher_foreground);
-        if (logo != null) {
-            Bitmap scaledLogo = Bitmap.createScaledBitmap(logo, 80, 80, false);
-            int centerX = (canvas.getWidth() - scaledLogo.getWidth()) / 2;
-            canvas.drawBitmap(scaledLogo, centerX, y, null);
-            y += 100;
+        // Draw logo from URL
+        try {
+            URL logoUrl = new URL("https://static.vecteezy.com/system/resources/previews/014/623/083/non_2x/abstract-graduation-hat-logo-icon-vector.jpg");
+            Bitmap logo = BitmapFactory.decodeStream(logoUrl.openStream());
+            if (logo != null) {
+                Bitmap scaledLogo = Bitmap.createScaledBitmap(logo, 100, 100, false);
+                int centerX = (canvas.getWidth() - scaledLogo.getWidth()) / 2;
+                canvas.drawBitmap(scaledLogo, centerX, y, null);
+                y += 120;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
+        // Header title
         paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
-        paint.setTextSize(20);
-        canvas.drawText("Test Assessment", marginLeft, y, paint);
+        paint.setTextSize(22);
+        paint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText("Test Assessment", canvas.getWidth() / 2, y, paint);
+        y += 40;
 
+        paint.setTextAlign(Paint.Align.LEFT);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         paint.setTextSize(14);
-        y += 40;
+
         canvas.drawText("Student Name: ________________________________", marginLeft, y, paint);
         y += 25;
         canvas.drawText("Student Number: ______________________________", marginLeft, y, paint);
@@ -143,6 +154,50 @@ public class TestActivity extends AppCompatActivity {
         canvas.drawText("Test Duration: ____________________", marginLeft, y, paint);
         y += 40;
 
+        // Draw horizontal line
+        paint.setColor(Color.LTGRAY);
+        canvas.drawLine(marginLeft, y, canvas.getWidth() - marginLeft, y, paint);
+        y += 20;
+
+        // Instructions box
+        Paint boxPaint = new Paint();
+        boxPaint.setColor(Color.parseColor("#E0E0E0"));
+        RectF instructionsBox = new RectF(marginLeft - 10, y, canvas.getWidth() - marginLeft + 10, y + 100);
+        canvas.drawRoundRect(instructionsBox, 10, 10, boxPaint);
+
+        paint.setColor(Color.BLACK);
+        paint.setTextSize(13);
+        paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
+        canvas.drawText("Instructions:", marginLeft, y + 20, paint);
+        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
+        paint.setTextSize(12);
+        canvas.drawText("• Answer all questions clearly.", marginLeft, y + 40, paint);
+        canvas.drawText("• Show all working steps where required.", marginLeft, y + 60, paint);
+        canvas.drawText("• Do not use any unauthorized materials.", marginLeft, y + 80, paint);
+        y += 120;
+
+        // Rules box
+        RectF rulesBox = new RectF(marginLeft - 10, y, canvas.getWidth() - marginLeft + 10, y + 100);
+        canvas.drawRoundRect(rulesBox, 10, 10, boxPaint);
+
+        paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
+        paint.setTextSize(13);
+        paint.setColor(Color.BLACK);
+        canvas.drawText("Rules:", marginLeft, y + 20, paint);
+        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
+        paint.setTextSize(12);
+        canvas.drawText("• Late submissions will not be accepted.", marginLeft, y + 40, paint);
+        canvas.drawText("• Maintain academic integrity at all times.", marginLeft, y + 60, paint);
+        canvas.drawText("• Use neat handwriting.", marginLeft, y + 80, paint);
+        y += 120;
+
+        // Section line
+        paint.setColor(Color.LTGRAY);
+        canvas.drawLine(marginLeft, y, canvas.getWidth() - marginLeft, y, paint);
+        y += 25;
+
+        // Questions section
+        paint.setColor(Color.BLACK);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
         paint.setTextSize(16);
         canvas.drawText("Questions", marginLeft, y, paint);
@@ -152,7 +207,7 @@ public class TestActivity extends AppCompatActivity {
         paint.setTextSize(12);
 
         int questionNumber = 1;
-        int maxY = pageInfo.getPageHeight() - 50;
+        int maxY = pageInfo.getPageHeight() - 70;
         int maxWidth = 480;
 
         for (String line : content.split("\n")) {
@@ -164,6 +219,7 @@ public class TestActivity extends AppCompatActivity {
                     String tempLine = currentLine + word + " ";
                     if (paint.measureText(tempLine) > maxWidth) {
                         if (y > maxY) {
+                            drawFooter(canvas, pageInfo, pdfDocument.getPages().size() + 1);
                             pdfDocument.finishPage(page);
                             pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pdfDocument.getPages().size() + 1).create();
                             page = pdfDocument.startPage(pageInfo);
@@ -181,6 +237,7 @@ public class TestActivity extends AppCompatActivity {
 
                 if (!currentLine.toString().isEmpty()) {
                     if (y > maxY) {
+                        drawFooter(canvas, pageInfo, pdfDocument.getPages().size() + 1);
                         pdfDocument.finishPage(page);
                         pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pdfDocument.getPages().size() + 1).create();
                         page = pdfDocument.startPage(pageInfo);
@@ -193,6 +250,9 @@ public class TestActivity extends AppCompatActivity {
                 }
             }
         }
+
+        // Footer for last page
+        drawFooter(canvas, pageInfo, 1);
 
         pdfDocument.finishPage(page);
 
@@ -208,10 +268,18 @@ public class TestActivity extends AppCompatActivity {
         }
     }
 
+    private void drawFooter(Canvas canvas, PdfDocument.PageInfo pageInfo, int pageNumber) {
+        Paint footerPaint = new Paint();
+        footerPaint.setTextSize(10);
+        footerPaint.setColor(Color.GRAY);
+        footerPaint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText("Generated by Eduno App", pageInfo.getPageWidth() / 2, pageInfo.getPageHeight() - 30, footerPaint);
+        canvas.drawText("Page " + pageNumber, pageInfo.getPageWidth() - 60, pageInfo.getPageHeight() - 15, footerPaint);
+    }
+
     private void previewAndSharePdf(File file) {
         Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".provider", file);
 
-        // Preview
         Intent previewIntent = new Intent(Intent.ACTION_VIEW);
         previewIntent.setDataAndType(uri, "application/pdf");
         previewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -221,7 +289,6 @@ public class TestActivity extends AppCompatActivity {
             Toast.makeText(this, "No PDF viewer found", Toast.LENGTH_SHORT).show();
         }
 
-        // Share option
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType("application/pdf");
         shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
