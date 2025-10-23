@@ -15,6 +15,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.eduno.R;
 import com.eduno.notes.NotesActivity;
 import com.eduno.tests.TestActivity;
+import com.eduno.chat.WelcomeActivity; // <--- ADDED IMPORT
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
@@ -63,7 +64,8 @@ public class HomeActivity extends AppCompatActivity {
         MaterialCardView testsCard = findViewById(R.id.testsCard);
 
         collaborationCard.setOnClickListener(v -> {
-            // TODO: Create and navigate to the CollaborationActivity
+            // FIX: Navigate to the WelcomeActivity
+            startActivity(new Intent(this, WelcomeActivity.class));
         });
 
         challengesCard.setOnClickListener(v -> {

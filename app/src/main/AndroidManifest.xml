@@ -50,8 +50,23 @@
             android:exported="false" />
 
         <!-- Messaging -->
-        <activity android:name=".chat.ChatActivity"
+        <activity android:name=".chat.MainActivity"
             android:exported="false" />
+
+         <!-- Welcome Activity-->
+        <activity android:name=".chat.WelcomeActivity" />
+
+
+
+        <activity
+            android:name=".chat.ChatRoomActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".chat.TeamNotesActivity"
+            android:exported="false" />
+
+
 
         <provider
             android:name="androidx.core.content.FileProvider"
