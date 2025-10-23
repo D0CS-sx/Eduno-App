@@ -2,10 +2,11 @@ package com.eduno.challenges;
 
 import android.os.Handler;
 import android.os.Looper;
+import androidx.lifecycle.ViewModel;
 import com.eduno.model.Challenge;
 import java.util.*;
 
-public class ChallengeViewModel {
+public class ChallengeViewModel extends ViewModel {
     private ChallengeRepository repository;
     private ChallengeViewState currentState;
     private List<StateChangeListener> listeners;

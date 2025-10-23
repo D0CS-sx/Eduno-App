@@ -114,7 +114,10 @@ public class OpenAIRepository {
 
         String[] parts = content.split("\\|");
         if (parts.length == 2) {
-            return new Challenge(parts[0].trim(), parts[1].trim());
+            Challenge challenge = new Challenge();
+            challenge.setTitle(parts[0].trim());
+            challenge.setDescription(parts[1].trim());
+            return challenge;
         } else {
             throw new JSONException("Invalid challenge format in response");
         }

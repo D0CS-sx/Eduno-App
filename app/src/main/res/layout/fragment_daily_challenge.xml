@@ -97,7 +97,7 @@
                     android:text="Start Challenge"
                     android:textSize="16sp"
                     android:enabled="false"
-                    style="@style/Widget.Material3.Button.Filled" />
+                    style="@style/Widget.Material3.Button" />
 
             </LinearLayout>
 
@@ -151,7 +151,7 @@
                     android:layout_height="wrap_content"
                     android:text="Generate Daily Challenge"
                     android:textSize="16sp"
-                    style="@style/Widget.Material3.Button.Filled" />
+                    style="@style/Widget.Material3.Button" />
 
             </LinearLayout>
 

@@ -37,4 +37,8 @@
     <color name="icon_tint_purple">#7B1FA2</color> <!-- Purple 700 -->
     <color name="trend_positive_text">#388E3C</color> <!-- Green 700 -->
 
+    <color name="icon_tint_blue">#2196F3</color> <!-- Blue 500 -->
+    <color name="icon_tint_darkblue">#1976D2</color> <!-- Blue 700 -->
+    <color name="icon_tint_lightblue">#90CAF9</color> <!-- Blue 200 -->
+
 </resources>

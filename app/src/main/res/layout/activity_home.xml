@@ -95,7 +95,10 @@
                         android:drawablePadding="@dimen/margin_small"
                         android:gravity="center_vertical"
                         android:text="@string/quick_stats"
-                        app:drawableStartCompat="@drawable/ic_trending_up" />
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/ic_trending_up"
+                        app:drawableTint="?attr/colorPrimary" />
 
                     <!-- Quick Stats Cards -->
                     <com.google.android.material.card.MaterialCardView
@@ -117,7 +120,7 @@
                                 android:src="@drawable/ic_trophy"
                                 app:layout_constraintStart_toStartOf="parent"
                                 app:layout_constraintTop_toTopOf="parent"
-                                app:tint="@color/icon_tint_yellow" />
+                                app:tint="@color/icon_tint_lightblue" />
 
                             <TextView
                                 android:id="@+id/challengesLabel"
@@ -169,7 +172,7 @@
                                 android:src="@drawable/ic_trending_up"
                                 app:layout_constraintStart_toStartOf="parent"
                                 app:layout_constraintTop_toTopOf="parent"
-                                app:tint="@color/icon_tint_green" />
+                                app:tint="@color/icon_tint_blue" />
 
                             <TextView
                                 android:id="@+id/streakLabel"
@@ -221,7 +224,7 @@
                                 android:src="@drawable/ic_brain"
                                 app:layout_constraintStart_toStartOf="parent"
                                 app:layout_constraintTop_toTopOf="parent"
-                                app:tint="@color/icon_tint_purple" />
+                                app:tint="@color/icon_tint_darkblue" />
 
                             <TextView
                                 android:id="@+id/summariesLabel"
@@ -264,7 +267,11 @@
                         android:drawablePadding="@dimen/margin_small"
                         android:gravity="center_vertical"
                         android:text="@string/learning_hub"
-                        app:drawableStartCompat="@drawable/ic_book_open" />
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/ic_book_open"
+                        app:drawableTint="?attr/colorPrimary" />
+
 
                     <!-- Learning Hub Cards -->
                     <GridLayout
@@ -294,7 +301,7 @@
                                     android:layout_height="24dp"
                                     android:contentDescription="@string/cd_collaboration_icon"
                                     android:src="@drawable/ic_group"
-                                    app:tint="?attr/colorPrimary" />
+                                    app:tint="?attr/colorError" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
@@ -334,7 +341,7 @@
                                     android:layout_height="24dp"
                                     android:contentDescription="@string/cd_challenges_icon"
                                     android:src="@drawable/ic_trophy"
-                                    app:tint="?attr/colorPrimary" />
+                                    app:tint="@color/icon_tint_yellow" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
@@ -374,7 +381,7 @@
                                     android:layout_height="24dp"
                                     android:contentDescription="@string/cd_notes_icon"
                                     android:src="@drawable/ic_notes"
-                                    app:tint="?attr/colorPrimary" />
+                                    app:tint="@color/icon_tint_green" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
@@ -414,7 +421,7 @@
                                     android:layout_height="24dp"
                                     android:contentDescription="@string/cd_tests_icon"
                                     android:src="@drawable/ic_file_text"
-                                    app:tint="?attr/colorPrimary" />
+                                    app:tint="@color/icon_tint_purple"  />
 
                                 <TextView
                                     android:layout_width="wrap_content"
@@ -444,31 +451,16 @@
                         android:drawablePadding="@dimen/margin_small"
                         android:gravity="center_vertical"
                         android:text="@string/recent_activity"
-                        app:drawableStartCompat="@drawable/ic_history" />
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/ic_history"
+                        app:drawableTint="?attr/colorPrimary" />
 
                     <!-- Recent Activity Items -->
-                    <LinearLayout
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recentActivityRecyclerView"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:drawablePadding="@dimen/margin_small"
-                            android:gravity="center_vertical"
-                            android:text="@string/sample_notification_text"
-                            app:drawableStartCompat="@drawable/ic_challenge" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="32dp"
-                            android:text="@string/sample_notification_time"
-                            android:textAppearance="@style/TextAppearance.App.BodySmall"
-                            android:textColor="?android:attr/textColorSecondary" />
-                    </LinearLayout>
-
+                        android:layout_height="wrap_content" />
 
                 </LinearLayout>
 

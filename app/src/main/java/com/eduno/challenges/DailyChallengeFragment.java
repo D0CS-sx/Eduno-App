@@ -72,7 +72,7 @@ public class DailyChallengeFragment extends Fragment implements ChallengeViewMod
         generateChallengeBtn = view.findViewById(R.id.generateChallengeBtn);
         loadingProgress = view.findViewById(R.id.loadingProgress);
         errorText = view.findViewById(R.id.errorText);
-        topicSpinner = view.findViewById(R.id.topicSpinner);
+        topicSpinner = view.findViewById(R.id.dailyTopicSpinner);
     }
 
     private void setupTopicSpinner() {

@@ -12,7 +12,7 @@
     <item name="generateChallengeBtn" type="id" />
     <item name="loadingProgress" type="id" />
     <item name="errorText" type="id" />
-    <item name="topicSpinner" type="id" />
+    
 
     <!-- Solo Challenges -->
     <item name="soloChallengesRecyclerView" type="id" />

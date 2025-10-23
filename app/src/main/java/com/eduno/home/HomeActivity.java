@@ -14,11 +14,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.eduno.R;
+import com.eduno.challenges.ChallengeActivity;
 import com.eduno.notes.NotesActivity;
 import com.eduno.tests.TestActivity;
-import com.eduno.chat.WelcomeActivity; // <--- ADDED IMPORT
+import com.eduno.chat.WelcomeActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
@@ -26,10 +29,15 @@ import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class HomeActivity extends AppCompatActivity {
 
     private DrawerLayout drawerLayout;
     private HomeViewModel homeViewModel;
+    private RecyclerView recentActivityRecyclerView;
+    private RecentActivityAdapter recentActivityAdapter;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -88,12 +96,11 @@ public class HomeActivity extends AppCompatActivity {
         MaterialCardView testsCard = findViewById(R.id.testsCard);
 
         collaborationCard.setOnClickListener(v -> {
-            // FIX: Navigate to the WelcomeActivity
             startActivity(new Intent(this, WelcomeActivity.class));
         });
 
         challengesCard.setOnClickListener(v -> {
-            // TODO: Create and navigate to the ChallengesActivity
+            startActivity(new Intent(this, ChallengeActivity.class));
         });
 
         notesCard.setOnClickListener(v -> {
@@ -111,10 +118,10 @@ public class HomeActivity extends AppCompatActivity {
                 // You are already on the Home screen
                 return true;
             } else if (itemId == R.id.nav_chat) {
-                // TODO: Create and navigate to the ChatActivity
+                startActivity(new Intent(this, WelcomeActivity.class));
                 return true;
             } else if (itemId == R.id.nav_challenges) {
-                // TODO: Create and navigate to the ChallengesActivity
+                startActivity(new Intent(this, ChallengeActivity.class));
                 return true;
             } else if (itemId == R.id.nav_notes) {
                 startActivity(new Intent(this, NotesActivity.class));
@@ -125,6 +132,21 @@ public class HomeActivity extends AppCompatActivity {
             }
             return false;
         });
+
+        setupRecentActivity();
+    }
+
+    private void setupRecentActivity() {
+        recentActivityRecyclerView = findViewById(R.id.recentActivityRecyclerView);
+        recentActivityRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        List<RecentActivity> recentActivities = new ArrayList<>();
+        recentActivities.add(new RecentActivity("You completed the 'History of Rome' challenge!", "2 hours ago"));
+        recentActivities.add(new RecentActivity("You uploaded a new note: 'Algebra Formulas'", "Yesterday"));
+        recentActivities.add(new RecentActivity("You joined the 'Biology Study Group'", "3 days ago"));
+
+        recentActivityAdapter = new RecentActivityAdapter(recentActivities);
+        recentActivityRecyclerView.setAdapter(recentActivityAdapter);
     }
 
     private void updateNavHeader(NavigationView navigationView) {
