@@ -3,7 +3,9 @@ package com.eduno.home;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -11,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.eduno.R;
 import com.eduno.notes.NotesActivity;
@@ -20,10 +23,13 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.navigation.NavigationView;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class HomeActivity extends AppCompatActivity {
 
     private DrawerLayout drawerLayout;
+    private HomeViewModel homeViewModel;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -32,13 +38,31 @@ public class HomeActivity extends AppCompatActivity {
 
         drawerLayout = findViewById(R.id.drawer_layout);
 
+        homeViewModel = new ViewModelProvider(this).get(HomeViewModel.class);
+
+        TextView challengesValue = findViewById(R.id.challengesValue);
+        TextView streakValue = findViewById(R.id.streakValue);
+        TextView summariesValue = findViewById(R.id.summariesValue);
+
+        homeViewModel.getChallengesCompleted().observe(this, challenges -> {
+            challengesValue.setText(String.valueOf(challenges));
+        });
+
+        homeViewModel.getStudyStreak().observe(this, streak -> {
+            streakValue.setText(String.valueOf(streak));
+        });
+
+        homeViewModel.getNotesUploaded().observe(this, notes -> {
+            summariesValue.setText(String.valueOf(notes));
+        });
+
+        homeViewModel.loadStats();
+
         ImageView notificationIcon = findViewById(R.id.notificationIcon);
         notificationIcon.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
 
-        MaterialButton viewAllNotificationsButton = findViewById(R.id.viewAllNotificationsButton);
-        viewAllNotificationsButton.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
-
         NavigationView navigationView = findViewById(R.id.nav_view);
+        updateNavHeader(navigationView);
         navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
@@ -101,6 +125,21 @@ public class HomeActivity extends AppCompatActivity {
             }
             return false;
         });
+    }
+
+    private void updateNavHeader(NavigationView navigationView) {
+        View headerView = navigationView.getHeaderView(0);
+        TextView navHeaderName = headerView.findViewById(R.id.nav_header_name);
+        TextView navHeaderEmail = headerView.findViewById(R.id.nav_header_email);
+
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null) {
+            navHeaderName.setText(user.getDisplayName());
+            navHeaderEmail.setText(user.getEmail());
+        } else {
+            navHeaderName.setText(R.string.nav_header_default_name);
+            navHeaderEmail.setText(R.string.nav_header_default_email);
+        }
     }
 
     @Override
