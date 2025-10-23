@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Challenge Fragment -->
+    <item name="challengeTabLayout" type="id" />
+    <item name="challengeFragmentContainer" type="id" />
+
+    <!-- Daily Challenge -->
+    <item name="streakCount" type="id" />
+    <item name="dailyChallengeTitle" type="id" />
+    <item name="dailyChallengeDescription" type="id" />
+    <item name="startDailyChallengeBtn" type="id" />
+    <item name="generateChallengeBtn" type="id" />
+    <item name="loadingProgress" type="id" />
+    <item name="errorText" type="id" />
+    <item name="topicSpinner" type="id" />
+
+    <!-- Solo Challenges -->
+    <item name="soloChallengesRecyclerView" type="id" />
+    <item name="emptyStateText" type="id" />
+    <item name="createSoloChallengeBtn" type="id" />
+
+    <!-- Group Challenges -->
+    <item name="groupChallengesRecyclerView" type="id" />
+    <item name="createGroupChallengeBtn" type="id" />
+
+    <!-- Challenge Items -->
+    <item name="challengeTitle" type="id" />
+    <item name="challengeDescription" type="id" />
+    <item name="challengeTopic" type="id" />
+    <item name="questionCount" type="id" />
+    <item name="difficultyText" type="id" />
+    <item name="participantCount" type="id" />
+    <item name="leaderboardButton" type="id" />
+
+    <!-- Dialog Inputs -->
+    <item name="titleInput" type="id" />
+    <item name="descriptionInput" type="id" tools:ignore="DuplicateDefinition" />
+    <item name="topicSpinner" type="id" tools:ignore="DuplicateDefinition" />
+    <item name="difficultySpinner" type="id" />
+    <item name="questionCountInput" type="id" />
+    <item name="participantsInput" type="id" />
+</resources>
