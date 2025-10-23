@@ -1,12 +1,14 @@
 package com.eduno.tests;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.pdf.PdfDocument;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.widget.ArrayAdapter;
@@ -16,6 +18,7 @@ import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
 import com.eduno.R;
 
@@ -24,6 +27,8 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class TestActivity extends AppCompatActivity {
 
@@ -35,20 +40,20 @@ public class TestActivity extends AppCompatActivity {
     private ArrayAdapter<String> notesAdapter;
     private List<String> notesList = new ArrayList<>();
 
+    // Executor for background tasks
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_test);
 
-        // UI references
         marksSpinner = findViewById(R.id.marksSpinner);
         notesListView = findViewById(R.id.notesListView);
         generateTestBtn = findViewById(R.id.generateTestBtn);
 
-        // Initialize ViewModel
         testViewModel = new TestViewModel(new TestRepository(this));
 
-        // Observe notes list
         testViewModel.getNotes().observe(this, notes -> {
             notesList.clear();
             notesList.addAll(notes);
@@ -57,13 +62,9 @@ public class TestActivity extends AppCompatActivity {
             notesListView.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
         });
 
-        // Button click
         generateTestBtn.setOnClickListener(v -> generateTest());
     }
 
-    // -------------------------------
-    // Generate Test + Choose PDF/Word
-    // -------------------------------
     private void generateTest() {
         List<String> selectedNotes = new ArrayList<>();
         for (int i = 0; i < notesListView.getCount(); i++) {
@@ -77,7 +78,6 @@ public class TestActivity extends AppCompatActivity {
             return;
         }
 
-        // Get total marks
         String marksString = marksSpinner.getSelectedItem().toString();
         int totalMarks;
         try {
@@ -87,21 +87,25 @@ public class TestActivity extends AppCompatActivity {
             return;
         }
 
-        // Generate test content
-        String testContent = testViewModel.generateTest(selectedNotes, totalMarks, "Teacher", "Name");
+        // Run AIService in background
+        Toast.makeText(this, "Generating test, please wait...", Toast.LENGTH_SHORT).show();
+        executor.execute(() -> {
+            String testContent = testViewModel.generateTest(selectedNotes, totalMarks, "Teacher", "Name");
 
-        // Choose PDF or Word
-        String[] options = {"Generate PDF", "Generate Word"};
-        new AlertDialog.Builder(this)
-                .setTitle("Choose export format")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) createPdf(testContent);
-                    else createWord(testContent);
-                }).show();
+            runOnUiThread(() -> {
+                String[] options = {"Generate PDF", "Generate Word"};
+                new AlertDialog.Builder(this)
+                        .setTitle("Choose export format")
+                        .setItems(options, (dialog, which) -> {
+                            if (which == 0) createPdf(testContent);
+                            else createWord(testContent);
+                        }).show();
+            });
+        });
     }
 
     // -------------------------------
-    // PDF Generation
+    // PDF Generation + Preview + Share
     // -------------------------------
     private void createPdf(String content) {
         PdfDocument pdfDocument = new PdfDocument();
@@ -113,21 +117,18 @@ public class TestActivity extends AppCompatActivity {
         int marginLeft = 50;
         int y = 70;
 
-        // --- Draw Logo ---
         Bitmap logo = BitmapFactory.decodeResource(getResources(), R.drawable.ic_launcher_foreground);
         if (logo != null) {
             Bitmap scaledLogo = Bitmap.createScaledBitmap(logo, 80, 80, false);
             int centerX = (canvas.getWidth() - scaledLogo.getWidth()) / 2;
             canvas.drawBitmap(scaledLogo, centerX, y, null);
-            y += 100; // spacing below logo
+            y += 100;
         }
 
-        // --- Title ---
         paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
         paint.setTextSize(20);
         canvas.drawText("Test Assessment", marginLeft, y, paint);
 
-        // --- Info Section ---
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         paint.setTextSize(14);
         y += 40;
@@ -142,26 +143,33 @@ public class TestActivity extends AppCompatActivity {
         canvas.drawText("Test Duration: ____________________", marginLeft, y, paint);
         y += 40;
 
-        // --- Questions Header ---
         paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
         paint.setTextSize(16);
         canvas.drawText("Questions", marginLeft, y, paint);
         y += 30;
 
-        // --- Questions ---
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         paint.setTextSize(12);
+
         int questionNumber = 1;
+        int maxY = pageInfo.getPageHeight() - 50;
+        int maxWidth = 480;
+
         for (String line : content.split("\n")) {
             if (!line.trim().isEmpty()) {
-                // Wrap text
-                int maxWidth = 480;
                 String[] words = line.split(" ");
                 StringBuilder currentLine = new StringBuilder();
 
                 for (String word : words) {
                     String tempLine = currentLine + word + " ";
                     if (paint.measureText(tempLine) > maxWidth) {
+                        if (y > maxY) {
+                            pdfDocument.finishPage(page);
+                            pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pdfDocument.getPages().size() + 1).create();
+                            page = pdfDocument.startPage(pageInfo);
+                            canvas = page.getCanvas();
+                            y = 70;
+                        }
                         canvas.drawText(questionNumber + ". " + currentLine.toString().trim(), marginLeft, y, paint);
                         y += 20;
                         currentLine = new StringBuilder(word + " ");
@@ -172,6 +180,13 @@ public class TestActivity extends AppCompatActivity {
                 }
 
                 if (!currentLine.toString().isEmpty()) {
+                    if (y > maxY) {
+                        pdfDocument.finishPage(page);
+                        pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pdfDocument.getPages().size() + 1).create();
+                        page = pdfDocument.startPage(pageInfo);
+                        canvas = page.getCanvas();
+                        y = 70;
+                    }
                     canvas.drawText(questionNumber + ". " + currentLine.toString().trim(), marginLeft, y, paint);
                     y += 25;
                     questionNumber++;
@@ -182,15 +197,36 @@ public class TestActivity extends AppCompatActivity {
         pdfDocument.finishPage(page);
 
         try {
-            File file = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "TestAssessment.pdf");
+            String fileName = "TestAssessment_" + System.currentTimeMillis() + ".pdf";
+            File file = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), fileName);
             pdfDocument.writeTo(new FileOutputStream(file));
-            Toast.makeText(this, "PDF saved: " + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
+            pdfDocument.close();
+            previewAndSharePdf(file);
         } catch (Exception e) {
             e.printStackTrace();
             Toast.makeText(this, "Error saving PDF", Toast.LENGTH_SHORT).show();
         }
+    }
 
-        pdfDocument.close();
+    private void previewAndSharePdf(File file) {
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".provider", file);
+
+        // Preview
+        Intent previewIntent = new Intent(Intent.ACTION_VIEW);
+        previewIntent.setDataAndType(uri, "application/pdf");
+        previewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(previewIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "No PDF viewer found", Toast.LENGTH_SHORT).show();
+        }
+
+        // Share option
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("application/pdf");
+        shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(shareIntent, "Share PDF"));
     }
 
     // -------------------------------
@@ -198,7 +234,8 @@ public class TestActivity extends AppCompatActivity {
     // -------------------------------
     private void createWord(String content) {
         try {
-            File file = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "TestAssessment.doc");
+            String fileName = "TestAssessment_" + System.currentTimeMillis() + ".doc";
+            File file = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), fileName);
             FileWriter writer = new FileWriter(file);
 
             writer.write("Test Assessment\n\n");
