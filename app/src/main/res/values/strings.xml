@@ -30,14 +30,14 @@
     <string name="home_subtitle">Ready to learn something new today?</string>
     <string name="quick_stats">Quick Stats</string>
     <string name="challenges_completed">Challenges Completed</string>
-    <string name="challenges_completed_value">12</string>
-    <string name="challenges_completed_trend">+3 this week</string>
+    <string name="challenges_completed_value"></string>
+    <string name="challenges_completed_trend"></string>
     <string name="study_streak">Study Streak</string>
-    <string name="study_streak_value">7 days</string>
-    <string name="study_streak_trend">Keep going!</string>
-    <string name="ai_summaries">AI Summaries</string>
-    <string name="ai_summaries_value">45</string>
-    <string name="ai_summaries_trend">+8 today</string>
+    <string name="study_streak_value"></string>
+    <string name="study_streak_trend"></string>
+    <string name="notes_uploaded">Notes Uploaded</string>
+    <string name="notes_uploaded_value"></string>
+    <string name="notes_uploaded_trend"></string>
     <string name="learning_hub">Learning Hub</string>
     <string name="collaboration_room">Collaboration Room</string>
     <string name="collaboration_room_desc">Chat with classmates and teachers</string>
@@ -68,6 +68,10 @@
     <string name="cd_challenges_icon">Challenges Icon</string>
     <string name="cd_notes_icon">Notes Icon</string>
     <string name="cd_tests_icon">Tests Icon</string>
+
+    <!-- Navigation Header -->
+    <string name="nav_header_default_name">Eduno User</string>
+    <string name="nav_header_default_email">user@eduno.com</string>
 
     <!-- Notes Page Strings -->
 

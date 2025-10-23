@@ -241,7 +241,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/margin_medium"
-                                android:text="@string/ai_summaries"
+                                android:text="@string/notes_uploaded"
                                 android:textAppearance="@style/TextAppearance.App.BodyMedium"
                                 app:layout_constraintStart_toEndOf="@+id/summariesIcon"
                                 app:layout_constraintTop_toTopOf="parent" />
@@ -250,7 +250,7 @@
                                 android:id="@+id/summariesValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/ai_summaries_value"
+                                android:text="@string/notes_uploaded_value"
                                 android:textAppearance="@style/TextAppearance.App.TitleMedium"
                                 android:textStyle="bold"
                                 app:layout_constraintStart_toStartOf="@+id/summariesLabel"
@@ -260,7 +260,7 @@
                                 android:id="@+id/summariesTrend"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/ai_summaries_trend"
+                                android:text="@string/notes_uploaded_trend"
                                 android:textAppearance="@style/TextAppearance.App.BodySmall"
                                 android:textColor="@color/trend_positive_text"
                                 app:layout_constraintBottom_toBottomOf="parent"
@@ -362,7 +362,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_columnWeight="1"
-                            android.layout_marginEnd="@dimen/margin_small"
+                            android:layout_marginEnd="@dimen/margin_small"
                             app:cardCornerRadius="@dimen/radius_lg">
 
                             <LinearLayout
@@ -416,7 +416,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="@dimen/margin_small"
-                                    android:text="@string/test_generator"
+                                    android.text="@string/test_generator"
                                     android:textAppearance="@style/TextAppearance.App.TitleMedium" />
 
                                 <TextView

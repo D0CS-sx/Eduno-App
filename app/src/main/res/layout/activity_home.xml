@@ -133,7 +133,6 @@
                                 android:id="@+id/challengesValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/challenges_completed_value"
                                 android:textAppearance="@style/TextAppearance.App.TitleMedium"
                                 android:textStyle="bold"
                                 app:layout_constraintStart_toStartOf="@+id/challengesLabel"
@@ -143,7 +142,6 @@
                                 android:id="@+id/challengesTrend"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/challenges_completed_trend"
                                 android:textAppearance="@style/TextAppearance.App.BodySmall"
                                 android:textColor="@color/trend_positive_text"
                                 app:layout_constraintBottom_toBottomOf="parent"
@@ -187,7 +185,6 @@
                                 android:id="@+id/streakValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/study_streak_value"
                                 android:textAppearance="@style/TextAppearance.App.TitleMedium"
                                 android:textStyle="bold"
                                 app:layout_constraintStart_toStartOf="@+id/streakLabel"
@@ -197,7 +194,6 @@
                                 android:id="@+id/streakTrend"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/study_streak_trend"
                                 android:textAppearance="@style/TextAppearance.App.BodySmall"
                                 android:textColor="@color/trend_positive_text"
                                 app:layout_constraintBottom_toBottomOf="parent"
@@ -232,7 +228,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/margin_medium"
-                                android:text="@string/ai_summaries"
+                                android:text="@string/notes_uploaded"
                                 android:textAppearance="@style/TextAppearance.App.BodyMedium"
                                 app:layout_constraintStart_toEndOf="@+id/summariesIcon"
                                 app:layout_constraintTop_toTopOf="parent" />
@@ -241,7 +237,6 @@
                                 android:id="@+id/summariesValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/ai_summaries_value"
                                 android:textAppearance="@style/TextAppearance.App.TitleMedium"
                                 android:textStyle="bold"
                                 app:layout_constraintStart_toStartOf="@+id/summariesLabel"
@@ -251,7 +246,6 @@
                                 android:id="@+id/summariesTrend"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/ai_summaries_trend"
                                 android:textAppearance="@style/TextAppearance.App.BodySmall"
                                 android:textColor="@color/trend_positive_text"
                                 app:layout_constraintBottom_toBottomOf="parent"
@@ -315,6 +309,7 @@
                                     android:text="@string/collaboration_room_desc"
                                     android:textAppearance="@style/TextAppearance.App.BodySmall" />
                             </LinearLayout>
+
                         </com.google.android.material.card.MaterialCardView>
 
                         <com.google.android.material.card.MaterialCardView
@@ -322,6 +317,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_columnWeight="1"
+                            android:layout_marginStart="@dimen/margin_small"
                             android:layout_marginBottom="@dimen/margin_small"
                             android:clickable="true"
                             android:focusable="true"
@@ -353,6 +349,7 @@
                                     android:text="@string/challenges_desc"
                                     android:textAppearance="@style/TextAppearance.App.BodySmall" />
                             </LinearLayout>
+
                         </com.google.android.material.card.MaterialCardView>
 
                         <com.google.android.material.card.MaterialCardView
@@ -361,13 +358,14 @@
                             android:layout_height="wrap_content"
                             android:layout_columnWeight="1"
                             android:layout_marginEnd="@dimen/margin_small"
+                            android:layout_marginBottom="@dimen/margin_small"
                             android:clickable="true"
                             android:focusable="true"
                             app:cardCornerRadius="@dimen/radius_lg">
 
                             <LinearLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="113dp"
+                                android:layout_height="wrap_content"
                                 android:orientation="vertical"
                                 android:padding="@dimen/margin_medium">
 
@@ -375,7 +373,7 @@
                                     android:layout_width="24dp"
                                     android:layout_height="24dp"
                                     android:contentDescription="@string/cd_notes_icon"
-                                    android:src="@drawable/ic_brain"
+                                    android:src="@drawable/ic_notes"
                                     app:tint="?attr/colorPrimary" />
 
                                 <TextView
@@ -391,6 +389,7 @@
                                     android:text="@string/notes_tool_desc"
                                     android:textAppearance="@style/TextAppearance.App.BodySmall" />
                             </LinearLayout>
+
                         </com.google.android.material.card.MaterialCardView>
 
                         <com.google.android.material.card.MaterialCardView
@@ -398,13 +397,15 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_columnWeight="1"
+                            android:layout_marginStart="@dimen/margin_small"
+                            android:layout_marginBottom="@dimen/margin_small"
                             android:clickable="true"
                             android:focusable="true"
                             app:cardCornerRadius="@dimen/radius_lg">
 
                             <LinearLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="112dp"
+                                android:layout_height="wrap_content"
                                 android:orientation="vertical"
                                 android:padding="@dimen/margin_medium">
 
@@ -428,6 +429,7 @@
                                     android:text="@string/test_generator_desc"
                                     android:textAppearance="@style/TextAppearance.App.BodySmall" />
                             </LinearLayout>
+
                         </com.google.android.material.card.MaterialCardView>
 
                     </GridLayout>
@@ -442,58 +444,34 @@
                         android:drawablePadding="@dimen/margin_small"
                         android:gravity="center_vertical"
                         android:text="@string/recent_activity"
-                        app:drawableStartCompat="@drawable/ic_access_time" />
+                        app:drawableStartCompat="@drawable/ic_history" />
 
-                    <!-- Recent Activity Cards -->
-                    <com.google.android.material.card.MaterialCardView
+                    <!-- Recent Activity Items -->
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/margin_small"
-                        app:cardCornerRadius="@dimen/radius_lg">
+                        android:orientation="vertical">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:drawablePadding="@dimen/margin_small"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:padding="@dimen/margin_medium">
+                            android:text="@string/sample_notification_text"
+                            app:drawableStartCompat="@drawable/ic_challenge" />
 
-                            <View
-                                android:layout_width="8dp"
-                                android:layout_height="8dp"
-                                android:background="@drawable/notification_dot" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="32dp"
+                            android:text="@string/sample_notification_time"
+                            android:textAppearance="@style/TextAppearance.App.BodySmall"
+                            android:textColor="?android:attr/textColorSecondary" />
+                    </LinearLayout>
 
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/margin_medium"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/sample_notification_text"
-                                    android:textAppearance="@style/TextAppearance.App.BodyMedium" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/sample_notification_time"
-                                    android:textAppearance="@style/TextAppearance.App.BodySmall" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/viewAllNotificationsButton"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/margin_medium"
-                        android:text="@string/view_all_notifications" />
 
                 </LinearLayout>
+
             </androidx.constraintlayout.widget.ConstraintLayout>
         </androidx.core.widget.NestedScrollView>
 
@@ -501,8 +479,6 @@
             android:id="@+id/bottom_navigation"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            app:labelVisibilityMode="labeled"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -515,7 +491,7 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        app:headerLayout="@layout/notifications_header"
+        app:headerLayout="@layout/nav_header"
         app:menu="@menu/notifications_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

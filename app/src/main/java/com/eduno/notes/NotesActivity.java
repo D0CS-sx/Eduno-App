@@ -9,6 +9,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -28,6 +29,7 @@ public class NotesActivity extends AppCompatActivity {
     private FrameLayout dragDropBox;
     private View uploadForm;
     private LinearLayout notesContainer;
+    private ProgressBar loadingIndicator;
 
     private NotesViewModel viewModel;
     private Uri selectedFileUri;
@@ -45,6 +47,7 @@ public class NotesActivity extends AppCompatActivity {
         dragDropBox = findViewById(R.id.dragDropBox);
         uploadForm = findViewById(R.id.uploadForm);
         notesContainer = findViewById(R.id.notesContainer);
+        loadingIndicator = findViewById(R.id.loadingIndicator);
 
         uploadForm.setVisibility(View.GONE);
 
@@ -53,6 +56,13 @@ public class NotesActivity extends AppCompatActivity {
 
         // Observe LiveData
         viewModel.getNotesLiveData().observe(this, this::displayNotes);
+        viewModel.getIsLoading().observe(this, isLoading -> {
+            if (isLoading) {
+                loadingIndicator.setVisibility(View.VISIBLE);
+            } else {
+                loadingIndicator.setVisibility(View.GONE);
+            }
+        });
 
         // Show upload form
         btnUploadNew.setOnClickListener(view -> uploadForm.setVisibility(View.VISIBLE));
