@@ -34,11 +34,15 @@ public class DailyChallengeFragment extends Fragment implements ChallengeViewMod
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_daily_challenge, container, false);
+        return inflater.inflate(R.layout.fragment_daily_challenge, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         initializeViews(view);
         setupTopicSpinner();
         setupClickListeners();
-        return view;
     }
 
     @Override
