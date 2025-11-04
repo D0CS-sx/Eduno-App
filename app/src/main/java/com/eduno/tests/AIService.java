@@ -89,8 +89,40 @@ public class AIService {
         return sb.toString();
     }
 
+    // ✅ Improved formatter to extract only readable test content
     private String formatResponse(String response) {
-        return response.trim();
+        try {
+            // Try parsing as JSON
+            JSONObject json = new JSONObject(response);
+
+            // Check OpenAI-style JSON: choices → message → content
+            if (json.has("choices")) {
+                JSONArray choices = json.getJSONArray("choices");
+                if (choices.length() > 0) {
+                    JSONObject firstChoice = choices.getJSONObject(0);
+                    if (firstChoice.has("message")) {
+                        JSONObject message = firstChoice.getJSONObject("message");
+                        if (message.has("content")) {
+                            return message.getString("content").trim();
+                        }
+                    } else if (firstChoice.has("text")) {
+                        // Some backends use 'text' instead of 'message'
+                        return firstChoice.getString("text").trim();
+                    }
+                }
+            }
+
+            // If backend returns content directly
+            if (json.has("content")) {
+                return json.getString("content").trim();
+            }
+
+            // Fallback to plain text if no known JSON structure
+            return response.trim();
+
+        } catch (Exception e) {
+            // Not valid JSON — treat as plain text
+            return response.trim();
+        }
     }
 }
-
