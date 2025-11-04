@@ -14,7 +14,7 @@ import okhttp3.Response;
 public class AIService {
 
     // Use your teammate’s backend instead of OpenAI
-    private static final String BACKEND_URL = "https://eduno-app.onrender.com/";
+    private static final String BACKEND_URL = "https://eduno-app.onrender.com/openai";
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private static final MediaType TEXT = MediaType.get("text/plain; charset=utf-8");
 
@@ -23,38 +23,14 @@ public class AIService {
     public String generateTestContent(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
         String prompt = buildPrompt(selectedNotes, totalMarks, teacherName, studentName);
 
-        // Try sending as JSON first
         try {
             JSONObject json = new JSONObject();
-            json.put("topics", new JSONArray(selectedNotes));
-            json.put("totalMarks", totalMarks);
-            json.put("teacherName", teacherName);
-            json.put("studentName", studentName);
+            json.put("prompt", prompt);
 
             RequestBody body = RequestBody.create(json.toString(), JSON);
             Request request = new Request.Builder()
                     .url(BACKEND_URL)
                     .post(body)
-                    .build();
-
-            try (Response response = client.newCall(request).execute()) {
-                if (response.isSuccessful()) {
-                    String result = response.body().string();
-                    return formatResponse(result);
-                } else {
-                    Log.w("AIService", "JSON request failed, trying plain text...");
-                }
-            }
-        } catch (Exception e) {
-            Log.e("AIService", "JSON send failed: " + e.getMessage());
-        }
-
-        // If JSON failed, retry with plain text (fallback)
-        try {
-            RequestBody textBody = RequestBody.create(prompt, TEXT);
-            Request request = new Request.Builder()
-                    .url(BACKEND_URL)
-                    .post(textBody)
                     .build();
 
             try (Response response = client.newCall(request).execute()) {
@@ -73,6 +49,7 @@ public class AIService {
             return "Error: " + e.getMessage();
         }
     }
+
 
     private String buildPrompt(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
         StringBuilder sb = new StringBuilder();
