@@ -4,9 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.Group;
 import androidx.lifecycle.ViewModelProvider;
@@ -100,6 +102,9 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
             }
         });
+
+        Button forgotPasswordButton = findViewById(R.id.forgotPasswordButton);
+        forgotPasswordButton.setOnClickListener(v -> showForgotPasswordDialog());
     }
 
     private void observeViewModel() {
@@ -116,5 +121,26 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void showForgotPasswordDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Forgot Password");
+
+        final EditText emailInput = new EditText(this);
+        emailInput.setHint("Enter your email");
+        builder.setView(emailInput);
+
+        builder.setPositiveButton("Reset", (dialog, which) -> {
+            String email = emailInput.getText().toString();
+            if (!email.isEmpty()) {
+                authViewModel.sendPasswordResetEmail(email);
+            } else {
+                Toast.makeText(this, "Please enter your email", Toast.LENGTH_SHORT).show();
+            }
+        });
+        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
+
+        builder.show();
     }
 }

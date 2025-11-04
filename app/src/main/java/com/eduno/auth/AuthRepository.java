@@ -73,4 +73,15 @@ public class AuthRepository {
                     }
                 });
     }
+
+    public void sendPasswordResetEmail(String email) {
+        firebaseAuth.sendPasswordResetEmail(email)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        errorLiveData.postValue("Password reset email sent successfully.");
+                    } else {
+                        errorLiveData.postValue(task.getException().getMessage());
+                    }
+                });
+    }
 }
