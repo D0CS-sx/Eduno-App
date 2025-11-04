@@ -13,10 +13,8 @@ import okhttp3.Response;
 
 public class AIService {
 
-    // Use your teammate’s backend instead of OpenAI
     private static final String BACKEND_URL = "https://eduno-app.onrender.com/openai";
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
-    private static final MediaType TEXT = MediaType.get("text/plain; charset=utf-8");
 
     private final OkHttpClient client = new OkHttpClient();
 
@@ -50,7 +48,6 @@ public class AIService {
         }
     }
 
-
     private String buildPrompt(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
         StringBuilder sb = new StringBuilder();
         sb.append("Generate a test based on the following topics:\n\n");
@@ -66,12 +63,9 @@ public class AIService {
         return sb.toString();
     }
 
-    // Improved formatter to extract only readable test content
     private String formatResponse(String response) {
         try {
-            // Try to parse JSON if the response is structured that way
             JSONObject jsonObject = new JSONObject(response);
-
             if (jsonObject.has("choices")) {
                 JSONArray choicesArray = jsonObject.getJSONArray("choices");
                 if (choicesArray.length() > 0) {
@@ -87,22 +81,37 @@ public class AIService {
                 }
             }
         } catch (Exception e) {
-            // If it's not valid JSON, ignore and use the original text
+            // Not JSON, ignore
         }
 
-        // --- Clean up messy formatting ---
         String cleaned = response
-                .replace("\\n", "\n")           // Turn literal \n into real newlines
-                .replaceAll("\\*\\*", "")        // Remove bold markdown **
-                .replaceAll("###", "")           // Remove heading markdown ###
-                .replaceAll("(?i)\\*reply\\*:?\\s*", "") // Remove "Reply:" prefixes
-                .replaceAll("```[a-zA-Z]*", "")  // Remove ``` or ```java etc.
-                .replaceAll("```", "")           // Remove closing ```
+                .replace("\\n", "\n")
+                .replaceAll("(?i)\\*reply\\*:?\\s*", "")
+                .replaceAll("(?i)Teacher:\\s*Teacher", "")
+                .replaceAll("(?i)Student:\\s*Name", "")
+                .replaceAll("(?i)###", "")
+                .replaceAll("```[a-zA-Z]*", "")
+                .replaceAll("```", "")
+                .replaceAll("(?m)^\\s*\\d+\\.", "")
+                .replaceAll("\\n{2,}", "\n\n")
                 .trim();
 
-        return cleaned;
-    }
+        cleaned = cleaned.replaceAll("\\((\\d+)\\s*marks?\\)\\s*(?=[A-Z])", "");
+        cleaned = cleaned.replaceAll("(?i)\\*?\\(\\s*(\\d+)\\s*marks?\\s*\\)\\*?", " ($1 marks)");
 
-        }
+        // --- Replace <b> tags with ** for bold ---
+        cleaned = cleaned
+                .replaceAll("(?m)^(?=Part [A-Z]:)", "**")
+                .replaceAll("(?m)(Part [A-Z]:.*?)$", "$1**")
+                .replaceAll("(?i)(Total Marks:)", "**$1**")
+                .replaceAll("(?i)(Section [A-Z]:)", "**$1**")
+                .replaceAll("(?i)(End of Test)", "**$1**");
+
+        cleaned = cleaned.replaceAll("(?m)(?=Part|Section)", "\n\n");
+
+        return cleaned.trim();
+    }
+}
+
 
 
