@@ -14,7 +14,7 @@ import java.util.List;
 
 public class RecentActivityAdapter extends RecyclerView.Adapter<RecentActivityAdapter.ViewHolder> {
 
-    private final List<RecentActivity> recentActivities;
+    private List<RecentActivity> recentActivities;
 
     public RecentActivityAdapter(List<RecentActivity> recentActivities) {
         this.recentActivities = recentActivities;
@@ -38,6 +38,12 @@ public class RecentActivityAdapter extends RecyclerView.Adapter<RecentActivityAd
     @Override
     public int getItemCount() {
         return recentActivities.size();
+    }
+
+    public void updateData(List<RecentActivity> newActivities) {
+        this.recentActivities.clear();
+        this.recentActivities.addAll(newActivities);
+        notifyDataSetChanged();
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
