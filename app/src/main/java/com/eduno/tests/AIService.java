@@ -66,40 +66,43 @@ public class AIService {
         return sb.toString();
     }
 
-    // ✅ Improved formatter to extract only readable test content
+    // Improved formatter to extract only readable test content
     private String formatResponse(String response) {
         try {
-            // Try parsing as JSON
-            JSONObject json = new JSONObject(response);
+            // Try to parse JSON if the response is structured that way
+            JSONObject jsonObject = new JSONObject(response);
 
-            // Check OpenAI-style JSON: choices → message → content
-            if (json.has("choices")) {
-                JSONArray choices = json.getJSONArray("choices");
-                if (choices.length() > 0) {
-                    JSONObject firstChoice = choices.getJSONObject(0);
-                    if (firstChoice.has("message")) {
-                        JSONObject message = firstChoice.getJSONObject("message");
+            if (jsonObject.has("choices")) {
+                JSONArray choicesArray = jsonObject.getJSONArray("choices");
+                if (choicesArray.length() > 0) {
+                    JSONObject choice = choicesArray.getJSONObject(0);
+                    if (choice.has("message")) {
+                        JSONObject message = choice.getJSONObject("message");
                         if (message.has("content")) {
-                            return message.getString("content").trim();
+                            response = message.getString("content");
                         }
-                    } else if (firstChoice.has("text")) {
-                        // Some backends use 'text' instead of 'message'
-                        return firstChoice.getString("text").trim();
+                    } else if (choice.has("text")) {
+                        response = choice.getString("text");
                     }
                 }
             }
-
-            // If backend returns content directly
-            if (json.has("content")) {
-                return json.getString("content").trim();
-            }
-
-            // Fallback to plain text if no known JSON structure
-            return response.trim();
-
         } catch (Exception e) {
-            // Not valid JSON — treat as plain text
-            return response.trim();
+            // If it's not valid JSON, ignore and use the original text
         }
+
+        // --- Clean up messy formatting ---
+        String cleaned = response
+                .replace("\\n", "\n")           // Turn literal \n into real newlines
+                .replaceAll("\\*\\*", "")        // Remove bold markdown **
+                .replaceAll("###", "")           // Remove heading markdown ###
+                .replaceAll("(?i)\\*reply\\*:?\\s*", "") // Remove "Reply:" prefixes
+                .replaceAll("```[a-zA-Z]*", "")  // Remove ``` or ```java etc.
+                .replaceAll("```", "")           // Remove closing ```
+                .trim();
+
+        return cleaned;
     }
-}
+
+        }
+
+
