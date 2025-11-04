@@ -30,7 +30,12 @@ app.post('/openai', async (req, res) => {
     });
 
     const data = await response.json();
-    res.json(data);
+
+    // Extract the assistant's message text safely
+    const message = data.choices?.[0]?.message?.content || "No response from model.";
+
+    res.json({ reply: message });
+
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Something went wrong' });
