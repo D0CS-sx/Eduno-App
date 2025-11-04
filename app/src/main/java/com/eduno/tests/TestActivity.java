@@ -226,7 +226,7 @@ public class TestActivity extends AppCompatActivity {
                             canvas = page.getCanvas();
                             y = 70;
                         }
-                        drawFormattedLine(canvas, questionNumber + ". " + currentLine.toString().trim(), marginLeft, y, paint);
+                        canvas.drawText(questionNumber + ". " + currentLine.toString().trim(), marginLeft, y, paint);
                         y += 20;
                         currentLine = new StringBuilder(word + " ");
                         questionNumber++;
@@ -244,7 +244,7 @@ public class TestActivity extends AppCompatActivity {
                         canvas = page.getCanvas();
                         y = 70;
                     }
-                    drawFormattedLine(canvas, questionNumber + ". " + currentLine.toString().trim(), marginLeft, y, paint);
+                    canvas.drawText(questionNumber + ". " + currentLine.toString().trim(), marginLeft, y, paint);
                     y += 25;
                     questionNumber++;
                 }
@@ -253,6 +253,7 @@ public class TestActivity extends AppCompatActivity {
 
         // Footer for last page
         drawFooter(canvas, pageInfo, 1);
+
         pdfDocument.finishPage(page);
 
         try {
@@ -326,47 +327,5 @@ public class TestActivity extends AppCompatActivity {
             e.printStackTrace();
             Toast.makeText(this, "Error saving Word file", Toast.LENGTH_SHORT).show();
         }
-    }
-
-    // -------------------------------
-    // Draw line with **bold** support
-    // -------------------------------
-    private void drawFormattedLine(Canvas canvas, String line, int x, int y, Paint paint) {
-        int currentX = x;
-
-        while (!line.isEmpty()) {
-            int startBold = line.indexOf("**");
-            if (startBold == -1) {
-                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-                canvas.drawText(line, currentX, y, paint);
-                break;
-            }
-
-            int endBold = line.indexOf("**", startBold + 2);
-            if (endBold == -1) {
-                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-                canvas.drawText(line, currentX, y, paint);
-                break;
-            }
-
-            // Draw text before bold
-            if (startBold > 0) {
-                String normalText = line.substring(0, startBold);
-                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-                canvas.drawText(normalText, currentX, y, paint);
-                currentX += paint.measureText(normalText);
-            }
-
-            // Draw bold text
-            String boldText = line.substring(startBold + 2, endBold);
-            paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
-            canvas.drawText(boldText, currentX, y, paint);
-            currentX += paint.measureText(boldText);
-
-            // Move past the bold section
-            line = line.substring(endBold + 2);
-        }
-
-        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
     }
 }
