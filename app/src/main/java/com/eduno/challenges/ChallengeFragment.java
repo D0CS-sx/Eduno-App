@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.tabs.TabLayout;
 import com.eduno.R;
+import com.eduno.challenges.ChallengeViewState;
 
 public class ChallengeFragment extends Fragment implements ChallengeViewModel.StateChangeListener {
     private ChallengeViewModel viewModel;

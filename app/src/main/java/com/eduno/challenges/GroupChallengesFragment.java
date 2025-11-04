@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.eduno.R;
 import com.eduno.model.Challenge;
+import com.eduno.challenges.ChallengeViewState;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import android.widget.ArrayAdapter;

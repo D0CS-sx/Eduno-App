@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.eduno.R;
 import com.eduno.model.Challenge;
+import com.eduno.challenges.ChallengeViewState;
 import java.util.Locale;
 
 public class DailyChallengeFragment extends Fragment implements ChallengeViewModel.StateChangeListener {

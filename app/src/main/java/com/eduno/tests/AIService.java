@@ -13,7 +13,7 @@ import okhttp3.Response;
 
 public class AIService {
 
-    // Use your teammate’s backend instead of OpenAI
+
     private static final String BACKEND_URL = "https://eduno-app.onrender.com/openai";
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private static final MediaType TEXT = MediaType.get("text/plain; charset=utf-8");
