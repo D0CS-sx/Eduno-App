@@ -303,15 +303,18 @@ public class ChallengeRepository {
 
     private void notifyStateChange() {
         if (stateUpdateCallback != null) {
-            ChallengeViewState newState = new ChallengeViewState();
-            newState.setSoloChallenges(soloChallenges);
-            newState.setGroupChallenges(groupChallenges);
-            newState.setDailyChallenge(dailyChallenge);
-            newState.setUserStreak(userStreak);
-            newState.setLoading(isLoading);
-            newState.setError(errorMessage);
-
-            stateUpdateCallback.onStateUpdate(newState);
+            stateUpdateCallback.onStateUpdate(getCurrentState());
         }
+    }
+
+    public ChallengeViewState getCurrentState() {
+        ChallengeViewState newState = new ChallengeViewState();
+        newState.setSoloChallenges(soloChallenges);
+        newState.setGroupChallenges(groupChallenges);
+        newState.setDailyChallenge(dailyChallenge);
+        newState.setUserStreak(userStreak);
+        newState.setLoading(isLoading);
+        newState.setError(errorMessage);
+        return newState;
     }
 }

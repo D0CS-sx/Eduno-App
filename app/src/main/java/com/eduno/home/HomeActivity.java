@@ -139,14 +139,12 @@ public class HomeActivity extends AppCompatActivity {
     private void setupRecentActivity() {
         recentActivityRecyclerView = findViewById(R.id.recentActivityRecyclerView);
         recentActivityRecyclerView.setLayoutManager(new LinearLayoutManager(this));
-
-        List<RecentActivity> recentActivities = new ArrayList<>();
-        recentActivities.add(new RecentActivity("You completed the 'History of Rome' challenge!", "2 hours ago"));
-        recentActivities.add(new RecentActivity("You uploaded a new note: 'Algebra Formulas'", "Yesterday"));
-        recentActivities.add(new RecentActivity("You joined the 'Biology Study Group'", "3 days ago"));
-
-        recentActivityAdapter = new RecentActivityAdapter(recentActivities);
+        recentActivityAdapter = new RecentActivityAdapter();
         recentActivityRecyclerView.setAdapter(recentActivityAdapter);
+
+        homeViewModel.getRecentActivities().observe(this, activities -> {
+            recentActivityAdapter.setActivities(activities);
+        });
     }
 
     private void updateNavHeader(NavigationView navigationView) {
