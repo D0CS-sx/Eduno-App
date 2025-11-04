@@ -143,6 +143,7 @@ public class TestActivity extends AppCompatActivity {
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         paint.setTextSize(14);
 
+        // Student info (draw once)
         canvas.drawText("Student Name: ________________________________", marginLeft, y, paint);
         y += 25;
         canvas.drawText("Student Number: ______________________________", marginLeft, y, paint);
@@ -211,10 +212,20 @@ public class TestActivity extends AppCompatActivity {
         int maxWidth = 480;
 
         for (String line : content.split("\n")) {
-            if (!line.trim().isEmpty()) {
+            if (line.trim().isEmpty()) continue;
+
+            // Detect section headers or total marks
+            if (line.startsWith("Part ") || line.startsWith("Total Marks")) {
+                paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
+                paint.setTextSize(14);
+                canvas.drawText(line.trim(), marginLeft, y, paint);
+                y += 25;
+                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
+                paint.setTextSize(12);
+            } else {
+                // Normal question
                 String[] words = line.split(" ");
                 StringBuilder currentLine = new StringBuilder();
-
                 for (String word : words) {
                     String tempLine = currentLine + word + " ";
                     if (paint.measureText(tempLine) > maxWidth) {
@@ -234,7 +245,6 @@ public class TestActivity extends AppCompatActivity {
                         currentLine.append(word).append(" ");
                     }
                 }
-
                 if (!currentLine.toString().isEmpty()) {
                     if (y > maxY) {
                         drawFooter(canvas, pageInfo, pdfDocument.getPages().size() + 1);
@@ -252,7 +262,7 @@ public class TestActivity extends AppCompatActivity {
         }
 
         // Footer for last page
-        drawFooter(canvas, pageInfo, 1);
+        drawFooter(canvas, pageInfo, pdfDocument.getPages().size());
         pdfDocument.finishPage(page);
 
         try {
@@ -314,8 +324,11 @@ public class TestActivity extends AppCompatActivity {
 
             int questionNumber = 1;
             for (String line : content.split("\n")) {
-                if (!line.trim().isEmpty()) {
-                    writer.write(questionNumber + ". " + line + "\n\n");
+                if (line.trim().isEmpty()) continue;
+                if (line.startsWith("Part ") || line.startsWith("Total Marks")) {
+                    writer.write(line.trim() + "\n\n");
+                } else {
+                    writer.write(questionNumber + ". " + line.trim() + "\n\n");
                     questionNumber++;
                 }
             }
@@ -337,36 +350,24 @@ public class TestActivity extends AppCompatActivity {
         while (!line.isEmpty()) {
             int startBold = line.indexOf("**");
             if (startBold == -1) {
-                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
                 canvas.drawText(line, currentX, y, paint);
                 break;
             }
+
+            String beforeBold = line.substring(0, startBold);
+            canvas.drawText(beforeBold, currentX, y, paint);
+            currentX += paint.measureText(beforeBold);
 
             int endBold = line.indexOf("**", startBold + 2);
-            if (endBold == -1) {
-                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-                canvas.drawText(line, currentX, y, paint);
-                break;
-            }
+            if (endBold == -1) break;
 
-            // Draw text before bold
-            if (startBold > 0) {
-                String normalText = line.substring(0, startBold);
-                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-                canvas.drawText(normalText, currentX, y, paint);
-                currentX += paint.measureText(normalText);
-            }
-
-            // Draw bold text
             String boldText = line.substring(startBold + 2, endBold);
             paint.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
             canvas.drawText(boldText, currentX, y, paint);
             currentX += paint.measureText(boldText);
 
-            // Move past the bold section
+            paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
             line = line.substring(endBold + 2);
         }
-
-        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
     }
 }
