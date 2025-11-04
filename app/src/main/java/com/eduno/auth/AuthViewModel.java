@@ -27,4 +27,8 @@ public class AuthViewModel extends ViewModel {
     public void register(String email, String password) {
         authRepository.register(email, password);
     }
+
+    public void sendPasswordResetEmail(String email) {
+        authRepository.sendPasswordResetEmail(email);
+    }
 }
