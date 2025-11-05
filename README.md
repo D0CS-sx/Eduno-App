@@ -10,9 +10,9 @@
 
 ## Core Features
 
-### AI-Powered Summarization
-- Students can input long text and receive summarized notes.
-- Export notes to **PDF** or **Word**.
+### Uploading Notes
+- Students can input long text of their specific learning material.
+- Notes can be uploaded as **PDF** or **Word**.
 
 ### AI Test Generator
 - Teachers can input content and generate multiple-choice or short-answer questions automatically.
