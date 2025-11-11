@@ -91,7 +91,7 @@ public class TestActivity extends AppCompatActivity {
 
         Toast.makeText(this, "Generating test, please wait...", Toast.LENGTH_SHORT).show();
         executor.execute(() -> {
-            String testContent = testViewModel.generateTest(selectedNotes, totalMarks,);;
+            String testContent = testViewModel.generateTest(selectedNotes, totalMarks,"", "");;
 
             runOnUiThread(() -> {
                 String[] options = {"Generate PDF", "Generate Word"};
