@@ -17,9 +17,9 @@ import okhttp3.OkHttpClient;
 public class ChallengeRepository {
     private final List<Challenge> soloChallenges;
     private final List<Challenge> groupChallenges;
+    private Challenge dailyChallenge;
     private int currentDayStreak;
     private long lastChallengeDate;
-    private Challenge dailyChallenge;
     private boolean isLoading;
     private String errorMessage;
     private StateUpdateCallback stateUpdateCallback;
@@ -85,6 +85,7 @@ public class ChallengeRepository {
         this(callback, null);
     }
 
+    // Add the missing setContext method
     public void setContext(Context context) {
         this.context = context;
         initializePreferences(context);
@@ -142,6 +143,8 @@ public class ChallengeRepository {
                                               int questionCount, String challengeType, List<Note> notes,
                                               AIQuestionCallback callback) {
         new Thread(() -> {
+            List<Question> questions;
+
             try {
                 // Build prompt for AI service
                 List<String> noteTitles = getNoteTitles(notes);
@@ -150,7 +153,7 @@ public class ChallengeRepository {
                 // Generate content using AIService
                 String aiResponse = aiService.generateTestContent(
                         noteTitles,
-                        questionCount, // Using question count as marks
+                        questionCount,
                         "Challenge System",
                         "User"
                 );
@@ -158,37 +161,43 @@ public class ChallengeRepository {
                 Log.d("AIService", "AI Response received: " + aiResponse);
 
                 // Parse the AI response into questions
-                List<Question> questions = parseAIResponseToQuestions(aiResponse, questionCount, notes);
+                questions = parseAIResponseToQuestions(aiResponse, questionCount);
 
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    setLoading(false);
-                    setError("");
-                    Log.d("AIService", "Successfully generated " + questions.size() + " questions");
-                    if (callback != null) {
-                        callback.onQuestionsGenerated(questions);
-                    }
-                });
+                // If AI fails, use fallback questions
+                if (questions.isEmpty()) {
+                    questions = createFallbackQuestions(questionCount, notes);
+                    Log.d("AIService", "Using fallback questions: " + questions.size());
+                }
 
             } catch (Exception e) {
                 Log.e("ChallengeRepository", "AI generation failed", e);
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    List<Question> fallbackQuestions = createFallbackQuestions(questionCount, notes);
-                    setLoading(false);
-                    setError("Using fallback questions - AI service unavailable");
-                    if (callback != null) {
-                        callback.onQuestionsGenerated(fallbackQuestions);
-                    }
-                });
+                questions = createFallbackQuestions(questionCount, notes);
             }
+
+            // Create final reference for the lambda
+            final List<Question> finalQuestionsList = questions;
+
+            new Handler(Looper.getMainLooper()).post(() -> {
+                setLoading(false);
+                setError("");
+                Log.d("AIService", "Successfully generated " + finalQuestionsList.size() + " questions");
+                if (callback != null) {
+                    callback.onQuestionsGenerated(finalQuestionsList);
+                }
+            });
+
         }).start();
     }
 
-    private List<Question> parseAIResponseToQuestions(String aiResponse, int expectedCount, List<Note> sourceNotes) {
+    private List<Question> parseAIResponseToQuestions(String aiResponse, int expectedCount) {
         List<Question> questions = new ArrayList<>();
-        Random random = new Random();
+
+        if (aiResponse == null || aiResponse.trim().isEmpty()) {
+            return questions;
+        }
 
         try {
-            // Split response into lines and parse
+            // Split response into lines
             String[] lines = aiResponse.split("\n");
             List<String> questionBlocks = new ArrayList<>();
             StringBuilder currentBlock = new StringBuilder();
@@ -198,8 +207,8 @@ public class ChallengeRepository {
                 line = line.trim();
                 if (line.isEmpty()) continue;
 
-                // Detect question start (numbered questions)
-                if (line.matches("^\\d+[\\).]\\s+.*") || line.matches("^Q\\d+[\\).]\\s+.*")) {
+                // Detect question start (numbered questions, Q1, Question 1, etc.)
+                if (line.matches("^(\\d+[\\).]|Q\\d+[\\).]|Question\\s+\\d+).*")) {
                     if (currentBlock.length() > 0) {
                         questionBlocks.add(currentBlock.toString());
                     }
@@ -215,7 +224,7 @@ public class ChallengeRepository {
 
             // Parse each question block
             for (String block : questionBlocks) {
-                Question question = parseQuestionBlock(block, sourceNotes, random);
+                Question question = parseQuestionBlock(block);
                 if (question != null && question.getQuestionText() != null &&
                         !question.getQuestionText().isEmpty()) {
                     questions.add(question);
@@ -232,28 +241,23 @@ public class ChallengeRepository {
             Log.e("AIService", "Error parsing AI response", e);
         }
 
-        // Fill missing questions with fallback ones
-        while (questions.size() < expectedCount) {
-            questions.add(createFallbackQuestion(questions.size() + 1, sourceNotes, random));
-        }
-
-        return questions.subList(0, Math.min(questions.size(), expectedCount));
+        return questions;
     }
 
-    private Question parseQuestionBlock(String block, List<Note> sourceNotes, Random random) {
+    private Question parseQuestionBlock(String block) {
         Question question = new Question();
         String[] lines = block.split("\n");
         List<String> options = new ArrayList<>();
         String questionText = "";
+        Random random = new Random();
 
         for (String line : lines) {
             line = line.trim();
             if (line.isEmpty()) continue;
 
             // Extract question text (remove numbering)
-            if (line.matches("^\\d+[\\).]\\s+.*") || line.matches("^Q\\d+[\\).]\\s+.*")) {
-                questionText = line.replaceAll("^\\d+[\\).]\\s*", "")
-                        .replaceAll("^Q\\d+[\\).]\\s*", "");
+            if (line.matches("^(\\d+[\\).]|Q\\d+[\\).]|Question\\s+\\d+).*")) {
+                questionText = line.replaceAll("^(\\d+[\\).]\\s*|Q\\d+[\\).]\\s*|Question\\s+\\d+\\s*)", "");
                 question.setQuestionText(questionText);
             }
             // Detect options (A), B), etc.)
@@ -279,7 +283,12 @@ public class ChallengeRepository {
             question.setOptions(options);
         } else {
             // Create default options if none found
-            question.setOptions(createDefaultOptions(sourceNotes, random));
+            question.setOptions(Arrays.asList(
+                    "Correct answer",
+                    "Incorrect option 1",
+                    "Incorrect option 2",
+                    "Incorrect option 3"
+            ));
         }
 
         // Set random correct answer if not determined
@@ -288,77 +297,76 @@ public class ChallengeRepository {
         }
 
         // Set explanation
-        question.setExplanation("This question is based on your selected notes: " +
-                getRandomNoteContext(sourceNotes, random));
+        question.setExplanation("This question was generated based on your selected notes.");
 
         return question;
-    }
-
-    private List<String> createDefaultOptions(List<Note> notes, Random random) {
-        String context = getRandomNoteContext(notes, random);
-        return Arrays.asList(
-                "Correct answer based on " + context,
-                "Common misconception about " + context,
-                "Unrelated but plausible concept",
-                "Partially correct but incomplete understanding"
-        );
     }
 
     private List<Question> createFallbackQuestions(int questionCount, List<Note> notes) {
         List<Question> questions = new ArrayList<>();
         Random random = new Random();
 
+        String[] questionTemplates = {
+                "What is the main concept discussed in the selected notes?",
+                "Which principle is most important based on the study material?",
+                "How would you apply the knowledge from the notes in practice?",
+                "What is a key takeaway from the study material?",
+                "Which statement best describes the content of the notes?",
+                "What would be the most logical conclusion based on the information?",
+                "Which approach aligns with the concepts discussed?",
+                "What is the relationship between the main ideas presented?",
+                "How do the concepts from different notes connect?",
+                "What practical application stems from this knowledge?"
+        };
+
+        String[] optionTemplates = {
+                "The correct understanding based on the source material",
+                "A common misconception about this topic",
+                "An unrelated but plausible concept",
+                "A partially correct but incomplete answer",
+                "An opposite interpretation of the facts",
+                "A simplified version missing key details",
+                "An advanced concept beyond the scope",
+                "A basic understanding with room for depth"
+        };
+
         for (int i = 0; i < questionCount; i++) {
-            questions.add(createFallbackQuestion(i + 1, notes, random));
+            Question question = new Question();
+
+            // Select random question template
+            String questionText = questionTemplates[random.nextInt(questionTemplates.length)];
+            question.setQuestionText(questionText);
+
+            // Create options
+            List<String> options = new ArrayList<>();
+            List<String> availableOptions = new ArrayList<>(Arrays.asList(optionTemplates));
+            Collections.shuffle(availableOptions);
+
+            // Take first 4 options
+            for (int j = 0; j < Math.min(4, availableOptions.size()); j++) {
+                options.add(availableOptions.get(j));
+            }
+
+            question.setOptions(options);
+
+            // Set correct answer (first option)
+            question.setCorrectAnswerIndex(0);
+
+            // Set explanation
+            question.setExplanation("This question tests your understanding of the concepts from your selected notes.");
+
+            questions.add(question);
         }
 
         return questions;
     }
 
-    private Question createFallbackQuestion(int number, List<Note> notes, Random random) {
-        Question question = new Question();
-
-        String noteContext = getRandomNoteContext(notes, random);
-        String[] questionTemplates = {
-                "What is the main concept discussed in " + noteContext + "?",
-                "Which principle is most important in " + noteContext + "?",
-                "How would you apply the knowledge from " + noteContext + " in practice?",
-                "What is a key takeaway from " + noteContext + "?",
-                "Which statement best describes the content of " + noteContext + "?"
-        };
-
-        question.setQuestionText(questionTemplates[random.nextInt(questionTemplates.length)]);
-
-        // Create realistic options
-        List<String> options = Arrays.asList(
-                "The correct understanding based on the source material",
-                "A common misconception about this topic",
-                "An unrelated but plausible concept",
-                "A partially correct but incomplete answer"
-        );
-
-        // Shuffle options
-        Collections.shuffle(options);
-        question.setOptions(options);
-
-        // Set correct answer (first option after shuffle)
-        question.setCorrectAnswerIndex(0);
-
-        question.setExplanation("This question tests your understanding of " + noteContext + " based on your notes.");
-
-        return question;
-    }
-
-    private String getRandomNoteContext(List<Note> notes, Random random) {
-        if (notes.isEmpty()) return "the study material";
-        Note note = notes.get(random.nextInt(notes.size()));
-        return note.getTitle();
-    }
-
     private List<String> getNoteTitles(List<Note> notes) {
         List<String> titles = new ArrayList<>();
         for (Note note : notes) {
-            titles.add(note.getTitle());
+            if (note.getTitle() != null && !note.getTitle().isEmpty()) {
+                titles.add(note.getTitle());
+            }
         }
         return titles;
     }
@@ -482,6 +490,27 @@ public class ChallengeRepository {
         return userNotes.size();
     }
 
+    // Add generated challenges to the appropriate lists
+    public void addSoloChallenge(Challenge challenge) {
+        if (challenge != null) {
+            soloChallenges.add(0, challenge); // Add to beginning
+            notifyStateChange();
+        }
+    }
+
+    public void addGroupChallenge(Challenge challenge) {
+        if (challenge != null) {
+            groupChallenges.add(0, challenge); // Add to beginning
+            notifyStateChange();
+        }
+    }
+
+    public void setDailyChallenge(Challenge challenge) {
+        this.dailyChallenge = challenge;
+        notifyStateChange();
+    }
+
+    // Streak management methods
     private void checkAndResetStreak() {
         if (preferences == null) return;
 

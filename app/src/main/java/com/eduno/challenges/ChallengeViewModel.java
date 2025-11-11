@@ -33,15 +33,8 @@ public class ChallengeViewModel extends ViewModel {
         if (this.repository == null && context != null) {
             this.repository = new ChallengeRepository(this::onStateChanged, context);
         } else if (this.repository != null) {
-            // If repository exists but was created without context, set context
+            // Now this will work because setContext method exists
             this.repository.setContext(context);
-        }
-    }
-
-    // For backward compatibility - initialize without context first
-    public void initializeRepository() {
-        if (this.repository == null) {
-            this.repository = new ChallengeRepository(this::onStateChanged);
         }
     }
 
@@ -87,31 +80,6 @@ public class ChallengeViewModel extends ViewModel {
         }
     }
 
-    // Load note titles from repository
-    public void loadNoteTitles(NotesTitlesCallback callback) {
-        if (repository != null) {
-            repository.loadNotes(new ChallengeRepository.NotesLoadedCallback() {
-                public void onNotesLoaded(List<String> noteTitles) {
-                    if (callback != null) {
-                        callback.onNotesTitlesLoaded(noteTitles);
-                    }
-                }
-            });
-        } else {
-            if (callback != null) {
-                callback.onNotesTitlesLoaded(new ArrayList<>());
-            }
-        }
-    }
-
-    // Get available note titles
-    public List<String> getAvailableNoteTitles() {
-        if (repository != null) {
-            return repository.getAvailableNoteTitles();
-        }
-        return new ArrayList<>();
-    }
-
     // Generate solo challenge using specific notes
     public void generateCustomSoloChallenge(String title, String description, String difficulty,
                                             int questionCount, List<String> selectedNoteTitles,
@@ -143,15 +111,11 @@ public class ChallengeViewModel extends ViewModel {
                     @Override
                     public void onQuestionsGenerated(List<Question> questions) {
                         // Create challenge object
-                        Challenge challenge = new Challenge();
-                        challenge.setId(UUID.randomUUID().toString());
-                        challenge.setTitle(title);
-                        challenge.setDescription(description);
-                        challenge.setDifficulty(difficulty);
-                        challenge.setQuestionCount(questionCount);
-                        challenge.setQuestions(questions);
-                        challenge.setType("solo");
-                        challenge.setCreatedAt(new Date());
+                        Challenge challenge = createChallengeObject(title, description, difficulty,
+                                questionCount, questions, "solo", null);
+
+                        // Add to repository
+                        repository.addSoloChallenge(challenge);
 
                         if (callback != null) {
                             callback.onChallengeGenerated(challenge);
@@ -205,16 +169,11 @@ public class ChallengeViewModel extends ViewModel {
                     @Override
                     public void onQuestionsGenerated(List<Question> questions) {
                         // Create group challenge object
-                        Challenge challenge = new Challenge();
-                        challenge.setId(UUID.randomUUID().toString());
-                        challenge.setTitle(title);
-                        challenge.setDescription(description);
-                        challenge.setDifficulty(difficulty);
-                        challenge.setQuestionCount(questionCount);
-                        challenge.setQuestions(questions);
-                        challenge.setType("group");
-                        challenge.setParticipants(participants);
-                        challenge.setCreatedAt(new Date());
+                        Challenge challenge = createChallengeObject(title, description, difficulty,
+                                questionCount, questions, "group", participants);
+
+                        // Add to repository
+                        repository.addGroupChallenge(challenge);
 
                         if (callback != null) {
                             callback.onChallengeGenerated(challenge);
@@ -236,15 +195,12 @@ public class ChallengeViewModel extends ViewModel {
             repository.generateAIDailyChallenge(selectedNoteTitles, new ChallengeRepository.AIQuestionCallback() {
                 @Override
                 public void onQuestionsGenerated(List<Question> questions) {
-                    Challenge challenge = new Challenge();
-                    challenge.setId(UUID.randomUUID().toString());
-                    challenge.setTitle("Daily Challenge");
-                    challenge.setDescription("Test your knowledge with today's challenge!");
-                    challenge.setDifficulty("Medium");
-                    challenge.setQuestionCount(5);
-                    challenge.setQuestions(questions);
-                    challenge.setType("daily");
-                    challenge.setCreatedAt(new Date());
+                    Challenge challenge = createChallengeObject("Daily Challenge",
+                            "Test your knowledge with today's challenge!", "Medium",
+                            5, questions, "daily", null);
+
+                    // Set as daily challenge
+                    repository.setDailyChallenge(challenge);
 
                     if (callback != null) {
                         callback.onChallengeGenerated(challenge);
@@ -302,24 +258,8 @@ public class ChallengeViewModel extends ViewModel {
         // Choose the appropriate generation method based on challenge type
         switch (challengeType) {
             case "solo":
-                repository.generateSoloChallengeFromNotes(title, description, difficulty, questionCount,
-                        selectedNoteTitles, new ChallengeRepository.AIQuestionCallback() {
-                            @Override
-                            public void onQuestionsGenerated(List<Question> questions) {
-                                Challenge challenge = createChallengeObject(title, description, difficulty,
-                                        questionCount, questions, "solo", null);
-                                if (callback != null) {
-                                    callback.onChallengeGenerated(challenge);
-                                }
-                            }
-
-                            @Override
-                            public void onError(String error) {
-                                if (callback != null) {
-                                    callback.onGenerationError("AI Service Error: " + error);
-                                }
-                            }
-                        });
+                generateCustomSoloChallenge(title, description, difficulty, questionCount,
+                        selectedNoteTitles, callback);
                 break;
 
             case "group":
@@ -329,46 +269,12 @@ public class ChallengeViewModel extends ViewModel {
                     }
                     return;
                 }
-
-                repository.generateGroupChallengeFromNotes(title, description, difficulty, questionCount,
-                        selectedNoteTitles, participants, new ChallengeRepository.AIQuestionCallback() {
-                            @Override
-                            public void onQuestionsGenerated(List<Question> questions) {
-                                Challenge challenge = createChallengeObject(title, description, difficulty,
-                                        questionCount, questions, "group", participants);
-                                if (callback != null) {
-                                    callback.onChallengeGenerated(challenge);
-                                }
-                            }
-
-                            @Override
-                            public void onError(String error) {
-                                if (callback != null) {
-                                    callback.onGenerationError("AI Service Error: " + error);
-                                }
-                            }
-                        });
+                generateGroupChallenge(title, description, difficulty, questionCount,
+                        selectedNoteTitles, participants, callback);
                 break;
 
             case "daily":
-                repository.generateAIDailyChallenge(selectedNoteTitles, new ChallengeRepository.AIQuestionCallback() {
-                    @Override
-                    public void onQuestionsGenerated(List<Question> questions) {
-                        Challenge challenge = createChallengeObject("Daily Challenge",
-                                "Test your knowledge with today's challenge!", "Medium",
-                                5, questions, "daily", null);
-                        if (callback != null) {
-                            callback.onChallengeGenerated(challenge);
-                        }
-                    }
-
-                    @Override
-                    public void onError(String error) {
-                        if (callback != null) {
-                            callback.onGenerationError("AI Service Error: " + error);
-                        }
-                    }
-                });
+                generateDailyChallenge(selectedNoteTitles, callback);
                 break;
 
             default:
@@ -387,15 +293,24 @@ public class ChallengeViewModel extends ViewModel {
         challenge.setDescription(description);
         challenge.setDifficulty(difficulty);
         challenge.setQuestionCount(questionCount);
-        challenge.setQuestions(questions);
+        challenge.setQuestions(questions != null ? questions : new ArrayList<>());
         challenge.setType(type);
         challenge.setCreatedAt(new Date());
+        challenge.setIsActive(true);
 
         if (participants != null) {
             challenge.setParticipants(participants);
         }
 
         return challenge;
+    }
+
+    // Get available note titles
+    public List<String> getAvailableNoteTitles() {
+        if (repository != null) {
+            return repository.getAvailableNoteTitles();
+        }
+        return new ArrayList<>();
     }
 
     // Get user note statistics
@@ -518,28 +433,6 @@ public class ChallengeViewModel extends ViewModel {
 
     public boolean hasUserNotes() {
         return getUserNoteCount() > 0;
-    }
-
-    // Extract content suggestion from note (for AI prompt)
-    public String getNoteContentSuggestion(Note note) {
-        if (note.getTitle() == null) return "General knowledge and concepts";
-        String title = note.getTitle().toLowerCase();
-
-        if (title.contains("math") || title.contains("algebra") || title.contains("calculus")) {
-            return "Mathematical concepts, formulas, and problem-solving techniques";
-        } else if (title.contains("science") || title.contains("physics") || title.contains("chemistry")) {
-            return "Scientific principles, experiments, and theories";
-        } else if (title.contains("history")) {
-            return "Historical events, timelines, and important figures";
-        } else if (title.contains("geography")) {
-            return "Geographical features, countries, and cultures";
-        } else if (title.contains("literature")) {
-            return "Literary works, authors, and analysis";
-        } else if (title.contains("computer") || title.contains("programming")) {
-            return "Programming concepts, algorithms, and software development";
-        } else {
-            return "Key concepts and important information from the note";
-        }
     }
 
     // Get challenge statistics
