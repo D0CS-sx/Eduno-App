@@ -11,6 +11,18 @@
         android:orientation="vertical"
         android:padding="8dp">
 
+        <!-- Validation Message -->
+        <TextView
+            android:id="@+id/validationMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#D32F2F"
+            android:textSize="14sp"
+            android:padding="8dp"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp" />
+
         <!-- Title Input -->
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
@@ -48,25 +60,6 @@
                 android:layout_height="wrap_content"
                 android:hint="Challenge Description"
                 android:maxLines="3" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- Topic Spinner -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox"
-            app:boxCornerRadiusBottomEnd="8dp"
-            app:boxCornerRadiusBottomStart="8dp"
-            app:boxCornerRadiusTopEnd="8dp"
-            app:boxCornerRadiusTopStart="8dp">
-
-            <Spinner
-                android:id="@+id/topicSpinner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="16dp" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -129,6 +122,16 @@
                 android:maxLines="2" />
 
         </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Info Text -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Questions will be generated from your notes"
+            android:textColor="#666666"
+            android:textSize="12sp"
+            android:padding="8dp"
+            android:gravity="center" />
 
     </LinearLayout>
 
