@@ -55,13 +55,10 @@ public class AIService {
             sb.append("- ").append(note).append("\n");
         }
         sb.append("\nTotal Marks: ").append(totalMarks).append("\n");
-        sb.append("Teacher: ").append(teacherName).append("\n");
-        if (studentName != null && !studentName.isEmpty()) {
-            sb.append("Student: ").append(studentName).append("\n");
-        }
         sb.append("\nInclude clear, numbered questions with mark allocations.");
         return sb.toString();
     }
+
 
     private String formatResponse(String response) {
         try {
@@ -81,34 +78,55 @@ public class AIService {
                 }
             }
         } catch (Exception e) {
-            // Not JSON, ignore
+            // Not JSON — ignore
         }
 
-        String cleaned = response
-                .replace("\\n", "\n")
-                .replaceAll("(?i)\\*reply\\*:?\\s*", "")
-                .replaceAll("(?i)Teacher:\\s*Teacher", "")
-                .replaceAll("(?i)Student:\\s*Name", "")
-                .replaceAll("(?i)###", "")
-                .replaceAll("```[a-zA-Z]*", "")
+        String cleaned = response;
+
+        // --- Remove unwanted tokens ---
+        cleaned = cleaned
+                .replaceAll("\\{?\"?reply\"?:?\\s*\"?", "")   // remove {reply": part
+                .replaceAll("}+$", "")                       // remove trailing braces
+                .replaceAll("```[a-zA-Z]*", "")              // remove code block markers
                 .replaceAll("```", "")
-                .replaceAll("(?m)^\\s*\\d+\\.", "")
-                .replaceAll("\\n{2,}", "\n\n")
+                .replaceAll("\\\\n", "\n");                  // replace escaped newlines
+
+        // --- Preserve bold but remove extra Markdown markers ---
+        // Convert **bold** -> just bold markers for PDF rendering if needed
+        cleaned = cleaned.replaceAll("\\*\\*(.*?)\\*\\*", "$1");
+
+        // --- Remove single * around text but keep content ---
+        cleaned = cleaned.replaceAll("\\*(.*?)\\*", "$1");
+
+        // --- Remove headers (#) but keep text ---
+        cleaned = cleaned.replaceAll("^#+\\s*", ""); // removes starting # from lines
+
+        // --- Remove duplicated placeholders ---
+        cleaned = cleaned
+                .replace("[Teacher]", "")
+                .replace("[Name]", "")
+                .replace("Teacher: Teacher", "")
+                .replace("Student: Name", "");
+
+        // --- Move marks from start to end ---
+        cleaned = cleaned.replaceAll("(?m)^\\*\\((\\d+ marks)\\)\\s*(.*)", "$2 ($1)");
+
+        // --- Remove line-start numbers if needed ---
+        cleaned = cleaned.replaceAll("(?m)^\\d+\\.\\s*", "");
+
+        // --- Remove instructions at end ---
+        int instrIndex = cleaned.lastIndexOf("Instructions");
+        if (instrIndex > 0) {
+            cleaned = cleaned.substring(0, instrIndex).trim();
+        }
+
+        // --- Remove double spaces and multiple newlines ---
+        cleaned = cleaned
+                .replaceAll("[ \\t]+", " ")
+                .replaceAll("\\n{3,}", "\n\n")
                 .trim();
 
-        cleaned = cleaned.replaceAll("\\((\\d+)\\s*marks?\\)\\s*(?=[A-Z])", "");
-        cleaned = cleaned.replaceAll("(?i)\\*?\\(\\s*(\\d+)\\s*marks?\\s*\\)\\*?", " ($1 marks)");
-
-        // --- Replace <b> tags with ** for bold ---
-        cleaned = cleaned
-                .replaceAll("(?m)^(?=Part [A-Z]:)", "**")
-                .replaceAll("(?m)(Part [A-Z]:.*?)$", "$1**")
-                .replaceAll("(?i)(Total Marks:)", "**$1**")
-                .replaceAll("(?i)(Section [A-Z]:)", "**$1**")
-                .replaceAll("(?i)(End of Test)", "**$1**");
-
-        cleaned = cleaned.replaceAll("(?m)(?=Part|Section)", "\n\n");
-
-        return cleaned.trim();
+        return cleaned;
     }
+
 }
