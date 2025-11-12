@@ -26,10 +26,11 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Arrays; // Import added
-import java.util.HashMap;  // Import added
-import java.util.Map;    // Import added
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
+// NOTE: TeamAdapter.OnTeamClickListener must be updated in TeamAdapter.java first!
 public class MainActivity extends AppCompatActivity implements TeamAdapter.OnTeamClickListener {
 
     private static final String TAG = "MainActivity";
@@ -90,6 +91,22 @@ public class MainActivity extends AppCompatActivity implements TeamAdapter.OnTea
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        clearTeamCreationInputs();
+    }
+
+    private void clearTeamCreationInputs() {
+        if (editTextTeamName != null) {
+            editTextTeamName.setText("");
+        }
+        if (editTextTeamSize != null) {
+            editTextTeamSize.setText("");
+        }
+        Log.d(TAG, "Team creation input fields cleared on resume.");
+    }
+
     private void authenticateUser() {
         if (auth.getCurrentUser() != null) {
             Log.d(TAG, "User already signed in: " + auth.getCurrentUser().getUid());
@@ -140,46 +157,33 @@ public class MainActivity extends AppCompatActivity implements TeamAdapter.OnTea
         createTeamInFirestore(teamName, teamSize, user.getUid());
     }
 
-    // 🌟 UPDATED METHOD TO INCLUDE THE 'members' LIST 🌟
     private void createTeamInFirestore(String teamName, int teamSize, String creatorId) {
-        // 1. Create a Map to explicitly control the document fields
         Map<String, Object> teamData = new HashMap<>();
-
-        // Add existing team properties
         teamData.put("name", teamName);
         teamData.put("size", teamSize);
         teamData.put("creatorId", creatorId);
         teamData.put("createdAt", System.currentTimeMillis());
-
-        // 2. ADD THE CRITICAL 'members' FIELD
-        // This array must contain the UID of the creator (and any future members).
-        // This is necessary to satisfy the Firebase Security Rule for chat access.
         teamData.put("members", Arrays.asList(creatorId));
 
-        // 3. Add the Map to the "teams" collection
         teamsCollection.add(teamData)
                 .addOnSuccessListener(documentReference -> {
                     String teamId = documentReference.getId();
                     Toast.makeText(MainActivity.this, teamName + " created successfully!", Toast.LENGTH_SHORT).show();
 
-                    // Navigate to Chat Room
                     Log.d(TAG, "Team created. Navigating to ChatRoomActivity.");
                     Intent intent = new Intent(MainActivity.this, ChatRoomActivity.class);
                     intent.putExtra("TEAM_ID", teamId);
                     intent.putExtra("TEAM_NAME", teamName);
                     startActivity(intent);
 
-                    // Clear inputs after success
                     editTextTeamName.setText("");
                     editTextTeamSize.setText("");
                 })
                 .addOnFailureListener(e -> {
-                    // Check Logcat for this message (e.g., "Permission Denied")
                     Log.e(TAG, "Error adding document", e);
                     Toast.makeText(MainActivity.this, "Error creating team: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
-    // 🌟 END OF UPDATED METHOD 🌟
 
     private void loadTeams() {
         teamsCollection.addSnapshotListener((value, error) -> {
@@ -191,9 +195,8 @@ public class MainActivity extends AppCompatActivity implements TeamAdapter.OnTea
             teamList.clear();
             for (QueryDocumentSnapshot doc : value) {
                 try {
-                    // Use Firestore's automatic mapping to the Team class
                     Team team = doc.toObject(Team.class);
-                    team.setId(doc.getId()); // Set the ID from the document reference
+                    team.setId(doc.getId());
                     teamList.add(team);
                 } catch (Exception e) {
                     Log.e(TAG, "Error parsing team document: " + doc.getId(), e);
@@ -203,7 +206,7 @@ public class MainActivity extends AppCompatActivity implements TeamAdapter.OnTea
         });
     }
 
-    // The method implements the OnTeamClickListener interface
+    // 1. Implementation for the regular team click (Open Chat)
     @Override
     public void onTeamClick(Team team) {
         Log.d(TAG, "Existing team clicked: " + team.getName());
@@ -212,5 +215,41 @@ public class MainActivity extends AppCompatActivity implements TeamAdapter.OnTea
         intent.putExtra("TEAM_ID", team.getId());
         intent.putExtra("TEAM_NAME", team.getName());
         startActivity(intent);
+    }
+
+    // 2. NEW: Implementation for the Team Deletion Click
+    @Override
+    public void onTeamDeleteClick(Team team) {
+        // Start the deletion process
+        deleteTeam(team);
+    }
+
+    // 3. NEW: Method to handle Firestore Deletion
+    private void deleteTeam(Team team) {
+        if (team.getId() == null) {
+            Toast.makeText(this, "Error: Cannot delete team with missing ID.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // IMPORTANT: Deletes the document. Rules require the user to be a member.
+        teamsCollection.document(team.getId())
+                .delete()
+                .addOnSuccessListener(aVoid -> {
+                    Log.d(TAG, "Team document successfully deleted: " + team.getName());
+                    Toast.makeText(MainActivity.this, team.getName() + " deleted.", Toast.LENGTH_SHORT).show();
+                    // The loadTeams listener handles the RecyclerView update automatically
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Error deleting team: " + team.getName(), e);
+
+                    String errorMessage = "Failed to delete team.";
+                    if (e.getMessage() != null && e.getMessage().contains("PERMISSION_DENIED")) {
+                        errorMessage += " You must be a member of the team to delete it.";
+                    } else {
+                        errorMessage += " " + e.getMessage();
+                    }
+
+                    Toast.makeText(MainActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                });
     }
 }

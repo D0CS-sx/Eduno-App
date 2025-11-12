@@ -1,10 +1,11 @@
 package com.eduno.chat;
 
 import android.content.Context;
-import android.content.Intent;
+import android.app.AlertDialog; // Import added for AlertDialog
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton; // Import added for the ImageButton
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -19,21 +20,19 @@ public class TeamAdapter extends RecyclerView.Adapter<TeamAdapter.TeamViewHolder
 
     private List<Team> teamList;
     private Context context;
-    // 1. New field to hold the listener reference
     private OnTeamClickListener listener;
 
-    // Define the interface that MainActivity implements
+    // 1. UPDATED INTERFACE to include the delete method
     public interface OnTeamClickListener {
-        // FIX: The interface must define the method signature!
         void onTeamClick(Team team);
+        void onTeamDeleteClick(Team team); // <-- NEW: Delete method signature
     }
 
-    // 2. Updated Constructor to accept the listener
-    // Note: We rename the third parameter to 'listener' for clarity
+    // Constructor remains the same
     public TeamAdapter(Context context, List<Team> teamList, OnTeamClickListener listener) {
         this.context = context;
         this.teamList = teamList;
-        this.listener = listener; // Store the listener (which is MainActivity)
+        this.listener = listener;
     }
 
     @NonNull
@@ -50,19 +49,30 @@ public class TeamAdapter extends RecyclerView.Adapter<TeamAdapter.TeamViewHolder
         holder.teamNameTextView.setText(team.getName());
         holder.teamSizeTextView.setText("Members: " + team.getSize());
 
-        // 3. Use the listener to handle the click
+        // Regular Item Click (Opens Chat)
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
-                // This calls the onTeamClick method implemented in MainActivity
                 listener.onTeamClick(team);
-            } else {
-                // Fallback (or remove if you're sure the listener is always set)
-                Toast.makeText(context, "Listener not set.", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // Removed: The Toast and Intent logic here is redundant
-        // because it's now handled by the onTeamClick in MainActivity.
+        // 2. NEW: Delete Button Click Listener
+        holder.buttonDeleteTeam.setOnClickListener(v -> {
+            if (listener != null) {
+                // Show a confirmation dialog before deleting (BEST PRACTICE)
+                new AlertDialog.Builder(context)
+                        .setTitle("Delete Team")
+                        .setMessage("Are you sure you want to delete the team: " + team.getName() + "? This action cannot be undone.")
+                        .setPositiveButton("Delete", (dialog, which) -> {
+                            // 3. Call the new interface method when confirmed
+                            listener.onTeamDeleteClick(team);
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            } else {
+                Toast.makeText(context, "Listener not set.", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
@@ -70,14 +80,17 @@ public class TeamAdapter extends RecyclerView.Adapter<TeamAdapter.TeamViewHolder
         return teamList.size();
     }
 
+    // 4. UPDATED ViewHolder to include the ImageButton
     public static class TeamViewHolder extends RecyclerView.ViewHolder {
         TextView teamNameTextView;
         TextView teamSizeTextView;
+        ImageButton buttonDeleteTeam; // <-- NEW: Declare the delete button
 
         public TeamViewHolder(@NonNull View itemView) {
             super(itemView);
             teamNameTextView = itemView.findViewById(R.id.text_view_team_name);
             teamSizeTextView = itemView.findViewById(R.id.text_view_team_size);
+            buttonDeleteTeam = itemView.findViewById(R.id.button_delete_team); // <-- NEW: Initialize the delete button
         }
     }
 }
