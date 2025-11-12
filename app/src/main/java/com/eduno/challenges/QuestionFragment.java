@@ -125,6 +125,7 @@ public class QuestionFragment extends Fragment {
                 radioButton.setId(i);
                 radioButton.setPadding(16, 16, 16, 16);
                 radioButton.setTextSize(16);
+                radioButton.setButtonDrawable(R.drawable.radio_button_selector);
                 radioButton.setLayoutParams(new RadioGroup.LayoutParams(
                         RadioGroup.LayoutParams.MATCH_PARENT,
                         RadioGroup.LayoutParams.WRAP_CONTENT
@@ -140,6 +141,7 @@ public class QuestionFragment extends Fragment {
                 radioButton.setId(i);
                 radioButton.setPadding(16, 16, 16, 16);
                 radioButton.setTextSize(16);
+                radioButton.setButtonDrawable(R.drawable.radio_button_selector);
                 radioButton.setLayoutParams(new RadioGroup.LayoutParams(
                         RadioGroup.LayoutParams.MATCH_PARENT,
                         RadioGroup.LayoutParams.WRAP_CONTENT

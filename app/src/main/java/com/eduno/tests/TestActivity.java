@@ -59,7 +59,7 @@ public class TestActivity extends AppCompatActivity {
         testViewModel.getNotes().observe(this, notes -> {
             notesList.clear();
             notesList.addAll(notes);
-            notesAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_multiple_choice, notesList);
+            notesAdapter = new ArrayAdapter<>(this, R.layout.custom_list_item_multiple_choice, notesList);
             notesListView.setAdapter(notesAdapter);
             notesListView.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
         });

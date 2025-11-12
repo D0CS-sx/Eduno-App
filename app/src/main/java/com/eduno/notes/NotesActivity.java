@@ -116,15 +116,18 @@ public class NotesActivity extends AppCompatActivity {
         notesContainer.removeAllViews();
         for (Note note : notes) {
             RelativeLayout layout = new RelativeLayout(this);
-            layout.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.WRAP_CONTENT));
+            RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
+            layoutParams.setMargins(0, 0, 0, 16);
+            layout.setLayoutParams(layoutParams);
+            layout.setPadding(24, 24, 24, 24);
 
             TextView tv = new TextView(this);
             tv.setText(note.getTitle());
             tv.setTextSize(16);
-            tv.setPadding(16, 16, 16, 16);
 
             ImageButton deleteButton = new ImageButton(this);
             deleteButton.setImageResource(android.R.drawable.ic_delete);
+            deleteButton.setBackground(null);
             RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.WRAP_CONTENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
             params.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
             params.addRule(RelativeLayout.CENTER_VERTICAL);
