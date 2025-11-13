@@ -126,8 +126,8 @@ public class AIService {
 
         // Add neat header/footer and section separators
         cleaned = cleaned
-                .replaceAll("(?m)^Section A: Short Questions", "Section A: Short Questions\n--------------------------------------------------")
-                .replaceAll("(?m)^Section B: Long Questions", "Section B: Long Questions\n--------------------------------------------------")
+                .replaceAll("(?m)^Section A: Short Questions", "--------------------------------------------------\nSection A: Short Questions\n--------------------------------------------------")
+                .replaceAll("(?m)^Section B: Long Questions", "--------------------------------------------------\nSection B: Long Questions\n--------------------------------------------------")
                 .replaceAll("(?m)\\n(\\d+\\.)", "\n\n$1"); // extra spacing between questions
 
         if (!cleaned.startsWith("Test:")) {
