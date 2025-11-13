@@ -198,7 +198,7 @@ public class ChallengeRepository {
 
         try {
             // Split response into lines
-            String[] lines = aiResponse.split("\n");
+            String[] lines = aiResponse.split("\\n");
             List<String> questionBlocks = new ArrayList<>();
             StringBuilder currentBlock = new StringBuilder();
 
@@ -208,13 +208,13 @@ public class ChallengeRepository {
                 if (line.isEmpty()) continue;
 
                 // Detect question start (numbered questions, Q1, Question 1, etc.)
-                if (line.matches("^(\\d+[\\).]|Q\\d+[\\).]|Question\\s+\\d+).*")) {
+                if (line.matches("^(\\d+[.)]|Q\\d+[.)]|Question\\s+\\d+).*")) {
                     if (currentBlock.length() > 0) {
                         questionBlocks.add(currentBlock.toString());
                     }
                     currentBlock = new StringBuilder();
                 }
-                currentBlock.append(line).append("\n");
+                currentBlock.append(line).append("\\n");
             }
 
             // Add the last block
@@ -246,7 +246,7 @@ public class ChallengeRepository {
 
     private Question parseQuestionBlock(String block) {
         Question question = new Question();
-        String[] lines = block.split("\n");
+        String[] lines = block.split("\\n");
         List<String> options = new ArrayList<>();
         String questionText = "";
         Random random = new Random();
@@ -256,12 +256,12 @@ public class ChallengeRepository {
             if (line.isEmpty()) continue;
 
             // Extract question text (remove numbering)
-            if (line.matches("^(\\d+[\\).]|Q\\d+[\\).]|Question\\s+\\d+).*")) {
-                questionText = line.replaceAll("^(\\d+[\\).]\\s*|Q\\d+[\\).]\\s*|Question\\s+\\d+\\s*)", "");
+            if (line.matches("^(\\d+[.)]|Q\\d+[.)]|Question\\s+\\d+).*")) {
+                questionText = line.replaceAll("^(\\d+[.)]\\s*|Q\\d+[.)]\\s*|Question\\s+\\d+\\s*)", "");
                 question.setQuestionText(questionText);
             }
             // Detect options (A), B), etc.)
-            else if (line.matches("^[A-D][\\).]\\s+.*")) {
+            else if (line.matches("^[A-D][.)]\\s+.*")) {
                 String optionText = line.substring(2).trim();
                 options.add(optionText);
             }
@@ -319,8 +319,8 @@ public class ChallengeRepository {
                 "What practical application stems from this knowledge?"
         };
 
-        String[] optionTemplates = {
-                "The correct understanding based on the source material",
+        String correctAnswer = "The correct understanding based on the source material";
+        String[] incorrectOptionTemplates = {
                 "A common misconception about this topic",
                 "An unrelated but plausible concept",
                 "A partially correct but incomplete answer",
@@ -338,19 +338,19 @@ public class ChallengeRepository {
             question.setQuestionText(questionText);
 
             // Create options
-            List<String> options = new ArrayList<>();
-            List<String> availableOptions = new ArrayList<>(Arrays.asList(optionTemplates));
-            Collections.shuffle(availableOptions);
+            List<String> incorrectOptions = new ArrayList<>(Arrays.asList(incorrectOptionTemplates));
+            Collections.shuffle(incorrectOptions);
 
-            // Take first 4 options
-            for (int j = 0; j < Math.min(4, availableOptions.size()); j++) {
-                options.add(availableOptions.get(j));
-            }
+            List<String> options = new ArrayList<>();
+            options.add(correctAnswer);
+            options.addAll(incorrectOptions.subList(0, 3)); // Add 3 incorrect options
+
+            Collections.shuffle(options); // Shuffle all 4 options
 
             question.setOptions(options);
 
-            // Set correct answer (first option)
-            question.setCorrectAnswerIndex(0);
+            // Set correct answer index
+            question.setCorrectAnswerIndex(options.indexOf(correctAnswer));
 
             // Set explanation
             question.setExplanation("This question tests your understanding of the concepts from your selected notes.");

@@ -48,12 +48,12 @@ public class HomeActivity extends AppCompatActivity {
 
         homeViewModel = new ViewModelProvider(this).get(HomeViewModel.class);
 
-        TextView challengesValue = findViewById(R.id.challengesValue);
+        TextView dailyChallengeStreakValue = findViewById(R.id.dailyChallengeStreakValue);
         TextView streakValue = findViewById(R.id.streakValue);
         TextView summariesValue = findViewById(R.id.summariesValue);
 
-        homeViewModel.getChallengesCompleted().observe(this, challenges -> {
-            challengesValue.setText(String.valueOf(challenges));
+        homeViewModel.getDailyChallengeStreak().observe(this, streak -> {
+            dailyChallengeStreakValue.setText(String.valueOf(streak) + " days");
         });
 
         homeViewModel.getStudyStreak().observe(this, streak -> {
