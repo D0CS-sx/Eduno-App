@@ -47,9 +47,6 @@ public class AIService {
         }
     }
 
-    /**
-     * Builds a clean and instructional prompt for generating a professional test.
-     */
     private String buildPrompt(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
         StringBuilder sb = new StringBuilder();
         sb.append("You are an educational test creator.\n");
@@ -77,9 +74,6 @@ public class AIService {
         return sb.toString();
     }
 
-    /**
-     * Formats the AI response for clean display and extraction.
-     */
     private String formatResponse(String response) {
         try {
             JSONObject jsonObject = new JSONObject(response);
@@ -95,42 +89,46 @@ public class AIService {
                 }
             }
         } catch (Exception ignored) {
-            // Response might not be JSON — ignore and continue
+            // Not JSON — ignore and continue
         }
 
-        // --- Clean formatting ---
+        // --- Safe text cleanup (escaped regex) ---
         String cleaned = response
-                .replaceAll("(?i)\\{?\\s*\"?reply\"?\\s*:?\\s*\"?", "")
-                .replaceAll("}+$", "")
+                // Remove reply-like JSON fields safely
+                .replaceAll("(?i)\\{?\\s*\\\"?reply\\\"?\\s*:?\\s*\\\"?", "")
+                // Remove extra closing braces at end
+                .replaceAll("\\}+\\s*$", "")
+                // Remove code block markers
                 .replaceAll("```[a-zA-Z]*", "")
                 .replaceAll("```", "")
+                // Convert escaped newlines
                 .replaceAll("\\\\n", "\n");
 
-        // Remove Markdown bold/italics
+        // Remove bold/italic Markdown
         cleaned = cleaned
                 .replaceAll("\\*\\*(.*?)\\*\\*", "$1")
                 .replaceAll("\\*(.*?)\\*", "$1");
 
-        // Remove markdown headers (#)
+        // Remove markdown headers
         cleaned = cleaned.replaceAll("(?m)^#+\\s*", "");
 
-        // Clean extra placeholders
+        // Remove placeholders
         cleaned = cleaned.replace("[Teacher]", "")
                 .replace("[Name]", "")
                 .replace("Teacher: Teacher", "")
                 .replace("Student: Name", "");
 
-        // Normalize question numbering
+        // Normalize numbering and marks
         cleaned = cleaned.replaceAll("(?m)^\\s*(\\d+)\\)\\s*", "$1. ");
         cleaned = cleaned.replaceAll("(?m)^\\s*(Q\\d+)\\s*[:.-]?\\s*", "$1. ");
-
-        // Ensure marks at end e.g. "(2 marks)"
         cleaned = cleaned.replaceAll("(?m)^\\(?(\\d+)\\s*marks?\\)?\\s*(.*)", "$2 ($1 marks)");
 
-        // Remove duplicated blank lines and tidy spacing
-        cleaned = cleaned.replaceAll("[ \\t]+", " ").replaceAll("\\n{3,}", "\n\n").trim();
+        // Clean up whitespace
+        cleaned = cleaned.replaceAll("[ \\t]+", " ")
+                .replaceAll("\\n{3,}", "\n\n")
+                .trim();
 
-        // Add neat header/footer for a test-like structure
+        // Add neat header/footer if missing
         if (!cleaned.startsWith("Test:")) {
             cleaned = "--------------------------------------------------\n"
                     + "Generated Test Paper\n"
