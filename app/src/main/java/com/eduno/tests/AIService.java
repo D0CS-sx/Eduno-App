@@ -14,92 +14,130 @@ import okhttp3.Response;
 public class AIService {
 
     private static final String BACKEND_URL = "https://eduno-app.onrender.com/openai";
-    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
+    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private final OkHttpClient client = new OkHttpClient();
 
-    /**
-     * Sends a prompt to the backend and returns the formatted response.
-     */
-    public String getAIResponse(String prompt, String subject, String testType, String duration, List<String> topics) {
+    public String generateTestContent(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
+        String prompt = buildPrompt(selectedNotes, totalMarks, teacherName);
+
         try {
             JSONObject json = new JSONObject();
-            json.put("prompt", buildPrompt(prompt, subject, testType, duration, topics));
+            json.put("prompt", prompt);
 
             RequestBody body = RequestBody.create(json.toString(), JSON);
-            Request request = new Request.Builder().url(BACKEND_URL).post(body).build();
+            Request request = new Request.Builder()
+                    .url(BACKEND_URL)
+                    .post(body)
+                    .build();
 
             try (Response response = client.newCall(request).execute()) {
-                if (!response.isSuccessful()) throw new IOException("Unexpected code " + response);
-
-                String responseBody = response.body().string();
-                Log.d("AIService", "Raw Response: " + responseBody);
-
-                return formatResponse(responseBody);
+                if (response.isSuccessful() && response.body() != null) {
+                    String result = response.body().string();
+                    return formatResponse(result, teacherName);
+                } else {
+                    return "Error: " + response.code() + " - " + response.message();
+                }
             }
+        } catch (IOException e) {
+            Log.e("AIService", "Network error", e);
+            return "⚠️ Network error while contacting backend.";
         } catch (Exception e) {
-            Log.e("AIService", "Error: ", e);
-            return "An error occurred while communicating with the AI service.";
+            Log.e("AIService", "Unexpected error", e);
+            return "⚠️ Unexpected error: " + e.getMessage();
         }
     }
 
     /**
-     * Builds the test prompt.
+     * Builds a clear and structured prompt for generating a professional test.
      */
-    private String buildPrompt(String prompt, String subject, String testType, String duration, List<String> topics) {
-        StringBuilder topicList = new StringBuilder();
-        for (String topic : topics) {
-            topicList.append("- ").append(topic).append("\n");
+    private String buildPrompt(List<String> selectedNotes, int totalMarks, String teacherName) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("You are an educational test creator.\n");
+        sb.append("Generate a structured, professional test paper based on the following notes:\n\n");
+        for (String note : selectedNotes) {
+            sb.append("• ").append(note).append("\n");
         }
 
-        return "You are to generate a test paper based on the following details:\n\n"
-                + "Student name: _______\n"
-                + "Student Number: _______\n"
-                + "Date: _____________\n"
-                + "Subject: " + subject + "\n"
-                + "Test Duration: " + duration + "\n"
-                + "Teacher: _____________\n\n"
-                + "Test Type: " + testType + "\n"
-                + "Topics to include:\n" + topicList
-                + "\nInstructions: " + prompt + "\n\n"
-                + "Make sure the questions are numbered clearly and formatted neatly.";
+        sb.append("\n--- TEST REQUIREMENTS ---\n");
+        sb.append("- Total Marks: ").append(totalMarks).append("\n");
+        sb.append("- Include short and long questions with mark allocations.\n");
+        sb.append("- Divide into Section A (Short Questions) and Section B (Long Questions).\n");
+        sb.append("- Show marks in brackets at the end of each question.\n");
+        sb.append("- Do not include any markdown, bold symbols, or JSON.\n");
+        sb.append("- Format it like a real test paper.\n");
+        sb.append("- The teacher’s name is ").append(teacherName == null || teacherName.isEmpty() ? "left blank" : teacherName).append(".\n");
+        sb.append("\nNow, generate the final test.\n");
+
+        return sb.toString();
     }
 
     /**
-     * Cleans and formats the AI response to remove extra characters or code block markers.
+     * Cleans and formats the AI response for a clean test layout.
      */
-    private String formatResponse(String response) {
-        if (response == null) return "";
+    private String formatResponse(String response, String teacherName) {
+        try {
+            JSONObject jsonObject = new JSONObject(response);
+            if (jsonObject.has("choices")) {
+                JSONArray choices = jsonObject.getJSONArray("choices");
+                if (choices.length() > 0) {
+                    JSONObject choice = choices.getJSONObject(0);
+                    if (choice.has("message")) {
+                        response = choice.getJSONObject("message").optString("content", response);
+                    } else if (choice.has("text")) {
+                        response = choice.optString("text", response);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Response might not be JSON — ignore
+        }
 
+        // --- Clean formatting ---
         String cleaned = response
-                // Remove { "reply": or similar JSON fragments safely
-                .replaceAll("(?i)\\{?\\s*\\\"?reply\\\"?\\s*:?\\s*\\\"?", "")
-                // Remove stray closing braces at the end
-                .replaceAll("\\}+\\s*$", "")
-                // Remove code block markers
+                .replaceAll("(?i)\\{?\\s*\"?reply\"?\\s*:?\\s*\"?", "")
+                .replaceAll("}+$", "")
                 .replaceAll("```[a-zA-Z]*", "")
                 .replaceAll("```", "")
-                // Convert escaped \n to real newlines
                 .replaceAll("\\\\n", "\n");
 
-        cleaned = cleaned.trim();
+        // Remove Markdown formatting
+        cleaned = cleaned
+                .replaceAll("\\*\\*(.*?)\\*\\*", "$1")
+                .replaceAll("\\*(.*?)\\*", "$1")
+                .replaceAll("(?m)^#+\\s*", "");
 
-        // Try to unwrap JSON arrays or objects if present
-        try {
-            if (cleaned.startsWith("[")) {
-                JSONArray jsonArray = new JSONArray(cleaned);
-                StringBuilder builder = new StringBuilder();
-                for (int i = 0; i < jsonArray.length(); i++) {
-                    builder.append(jsonArray.getString(i)).append("\n\n");
-                }
-                cleaned = builder.toString();
-            } else if (cleaned.startsWith("{")) {
-                JSONObject jsonObject = new JSONObject(cleaned);
-                cleaned = jsonObject.optString("reply", cleaned);
-            }
-        } catch (Exception e) {
-            Log.w("AIService", "Response not JSON, returning plain text.");
+        // Clean up placeholders and duplicates
+        cleaned = cleaned.replace("[Teacher]", "")
+                .replace("[Name]", "")
+                .replace("Teacher: Teacher", "")
+                .replace("Student: Name", "");
+
+        // Normalize question numbering (1., Q1:, etc.)
+        cleaned = cleaned.replaceAll("(?m)^\\s*(\\d+)\\)\\s*", "$1. ");
+        cleaned = cleaned.replaceAll("(?m)^\\s*(Q\\d+)[:.-]?\\s*", "$1. ");
+
+        // Normalize marks
+        cleaned = cleaned.replaceAll("(?m)^\\(?(\\d+)\\s*marks?\\)?\\s*(.*)", "$2 ($1 marks)");
+
+        // Tidy up spacing and line breaks
+        cleaned = cleaned.replaceAll("[ \\t]+", " ")
+                .replaceAll("\\n{3,}", "\n\n")
+                .trim();
+
+        // --- Build final formatted test layout ---
+        StringBuilder formatted = new StringBuilder();
+        formatted.append("--------------------------------------------------\n");
+
+        // Add teacher line — blank if not provided
+        if (teacherName == null || teacherName.trim().isEmpty()) {
+            formatted.append("Teacher: ________________________\n\n");
+        } else {
+            formatted.append("Teacher: ").append(teacherName).append("\n\n");
         }
 
-        return cleaned.trim();
+        formatted.append(cleaned).append("\n\n");
+        formatted.append("--------------------------------------------------\nEnd of Test\n--------------------------------------------------");
+
+        return formatted.toString();
     }
 }
