@@ -17,6 +17,7 @@ import com.eduno.R;
 import com.eduno.model.Challenge;
 import com.eduno.model.Question;
 
+import java.util.Collections;
 import java.util.List;
 
 public class QuestionFragment extends Fragment {
@@ -39,6 +40,7 @@ public class QuestionFragment extends Fragment {
     private int currentQuestionIndex = 0;
     private int score = 0;
     private boolean[] answeredCorrectly;
+    private int correctAnswerIndex;
 
     public static QuestionFragment newInstance(Challenge challenge, String challengeType) {
         QuestionFragment fragment = new QuestionFragment();
@@ -118,6 +120,11 @@ public class QuestionFragment extends Fragment {
 
         // Add options
         List<String> options = currentQuestion.getOptions();
+        correctAnswerIndex = currentQuestion.getCorrectAnswerIndex();
+        String correctAnswer = options.get(correctAnswerIndex);
+        Collections.shuffle(options);
+        correctAnswerIndex = options.indexOf(correctAnswer);
+
         if (options != null && !options.isEmpty()) {
             for (int i = 0; i < options.size(); i++) {
                 RadioButton radioButton = new RadioButton(getContext());
@@ -180,8 +187,7 @@ public class QuestionFragment extends Fragment {
             return;
         }
 
-        Question currentQuestion = questions.get(currentQuestionIndex);
-        boolean isCorrect = (selectedId == currentQuestion.getCorrectAnswerIndex());
+        boolean isCorrect = (selectedId == correctAnswerIndex);
 
         // Update score and track correct answers
         if (isCorrect) {
@@ -194,7 +200,7 @@ public class QuestionFragment extends Fragment {
         }
 
         // Show explanation
-        String explanation = currentQuestion.getExplanation();
+        String explanation = questions.get(currentQuestionIndex).getExplanation();
         if (explanation == null || explanation.isEmpty()) {
             explanation = "No explanation provided.";
         }
@@ -209,19 +215,19 @@ public class QuestionFragment extends Fragment {
         nextButton.setVisibility(View.VISIBLE);
 
         // Highlight correct and incorrect answers
-        highlightAnswers(currentQuestion, selectedId);
+        highlightAnswers(selectedId);
     }
 
-    private void highlightAnswers(Question currentQuestion, int selectedId) {
+    private void highlightAnswers(int selectedId) {
         // Highlight correct answer in green
-        RadioButton correctButton = optionsGroup.findViewById(currentQuestion.getCorrectAnswerIndex());
+        RadioButton correctButton = optionsGroup.findViewById(correctAnswerIndex);
         if (correctButton != null) {
             correctButton.setBackgroundColor(getResources().getColor(android.R.color.holo_green_light, null));
             correctButton.setTextColor(getResources().getColor(android.R.color.black, null));
         }
 
         // Highlight incorrect selected answer in red (if wrong)
-        if (selectedId != currentQuestion.getCorrectAnswerIndex()) {
+        if (selectedId != correctAnswerIndex) {
             RadioButton selectedButton = optionsGroup.findViewById(selectedId);
             if (selectedButton != null) {
                 selectedButton.setBackgroundColor(getResources().getColor(android.R.color.holo_red_light, null));
