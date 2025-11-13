@@ -18,7 +18,7 @@ public class AIService {
     private final OkHttpClient client = new OkHttpClient();
 
     public String generateTestContent(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
-        String prompt = buildPrompt(selectedNotes, totalMarks, teacherName, studentName);
+        String prompt = buildPrompt(selectedNotes, totalMarks);
 
         try {
             JSONObject json = new JSONObject();
@@ -47,7 +47,7 @@ public class AIService {
         }
     }
 
-    private String buildPrompt(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
+    private String buildPrompt(List<String> selectedNotes, int totalMarks) {
         StringBuilder sb = new StringBuilder();
         sb.append("You are an educational test creator.\n");
         sb.append("Generate a structured, professional test based on the following notes:\n\n");
@@ -66,7 +66,7 @@ public class AIService {
         sb.append("- Format like a real test paper, example:\n");
         sb.append("\nExample Format:\n");
         sb.append("--------------------------------------------------\n");
-        sb.append("Test: [Topic Name]\nTeacher: ").append(teacherName).append("\nStudent: ").append(studentName).append("\n\n");
+        sb.append("Test: [Topic Name]\n\n");
         sb.append("Section A: Short Questions\n1. Question text (2 marks)\n\n");
         sb.append("Section B: Long Questions\n4. Question text (10 marks)\n--------------------------------------------------\n");
         sb.append("\nNow, generate the final test.\n");
@@ -89,19 +89,15 @@ public class AIService {
                 }
             }
         } catch (Exception ignored) {
-            // Not JSON — ignore and continue
+            // Not JSON — ignore
         }
 
-        // --- Safe text cleanup (escaped regex) ---
+        // --- Safe text cleanup ---
         String cleaned = response
-                // Remove reply-like JSON fields safely
                 .replaceAll("(?i)\\{?\\s*\\\"?reply\\\"?\\s*:?\\s*\\\"?", "")
-                // Remove extra closing braces at end
                 .replaceAll("\\}+\\s*$", "")
-                // Remove code block markers
                 .replaceAll("```[a-zA-Z]*", "")
                 .replaceAll("```", "")
-                // Convert escaped newlines
                 .replaceAll("\\\\n", "\n");
 
         // Remove bold/italic Markdown
@@ -128,7 +124,12 @@ public class AIService {
                 .replaceAll("\\n{3,}", "\n\n")
                 .trim();
 
-        // Add neat header/footer if missing
+        // Add neat header/footer and section separators
+        cleaned = cleaned
+                .replaceAll("(?m)^Section A: Short Questions", "Section A: Short Questions\n--------------------------------------------------")
+                .replaceAll("(?m)^Section B: Long Questions", "Section B: Long Questions\n--------------------------------------------------")
+                .replaceAll("(?m)\\n(\\d+\\.)", "\n\n$1"); // extra spacing between questions
+
         if (!cleaned.startsWith("Test:")) {
             cleaned = "--------------------------------------------------\n"
                     + "Generated Test Paper\n"
@@ -140,4 +141,5 @@ public class AIService {
         return cleaned;
     }
 }
+
 
