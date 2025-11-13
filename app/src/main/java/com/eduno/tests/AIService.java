@@ -18,7 +18,7 @@ public class AIService {
     private final OkHttpClient client = new OkHttpClient();
 
     public String generateTestContent(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
-        String prompt = buildPrompt(selectedNotes, totalMarks, teacherName, studentName);
+        String prompt = buildPrompt(selectedNotes, totalMarks, teacherName);
 
         try {
             JSONObject json = new JSONObject();
@@ -33,7 +33,7 @@ public class AIService {
             try (Response response = client.newCall(request).execute()) {
                 if (response.isSuccessful() && response.body() != null) {
                     String result = response.body().string();
-                    return formatResponse(result);
+                    return formatResponse(result, teacherName);
                 } else {
                     return "Error: " + response.code() + " - " + response.message();
                 }
@@ -48,39 +48,33 @@ public class AIService {
     }
 
     /**
-     * Builds a clean and instructional prompt for generating a professional test.
+     * Builds a clear and structured prompt for generating a professional test.
      */
-    private String buildPrompt(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
+    private String buildPrompt(List<String> selectedNotes, int totalMarks, String teacherName) {
         StringBuilder sb = new StringBuilder();
         sb.append("You are an educational test creator.\n");
-        sb.append("Generate a structured, professional test based on the following notes:\n\n");
+        sb.append("Generate a structured, professional test paper based on the following notes:\n\n");
         for (String note : selectedNotes) {
             sb.append("• ").append(note).append("\n");
         }
 
         sb.append("\n--- TEST REQUIREMENTS ---\n");
         sb.append("- Total Marks: ").append(totalMarks).append("\n");
-        sb.append("- Include both short and long questions with mark allocations.\n");
-        sb.append("- Use a clear layout:\n");
-        sb.append("  Section A: Short Questions\n");
-        sb.append("  Section B: Long/Structured Questions\n");
+        sb.append("- Include short and long questions with mark allocations.\n");
+        sb.append("- Divide into Section A (Short Questions) and Section B (Long Questions).\n");
         sb.append("- Show marks in brackets at the end of each question.\n");
-        sb.append("- Do not include any unnecessary formatting or markdown symbols.\n");
-        sb.append("- Format like a real test paper, example:\n");
-        sb.append("\nExample Format:\n");
-        sb.append("--------------------------------------------------\n");
-        sb.append("Test: [Topic Name]\nTeacher: ").append(teacherName).append("\nStudent: ").append(studentName).append("\n\n");
-        sb.append("Section A: Short Questions\n1. Question text (2 marks)\n\n");
-        sb.append("Section B: Long Questions\n4. Question text (10 marks)\n--------------------------------------------------\n");
+        sb.append("- Do not include any markdown, bold symbols, or JSON.\n");
+        sb.append("- Format it like a real test paper.\n");
+        sb.append("- The teacher’s name is ").append(teacherName == null || teacherName.isEmpty() ? "left blank" : teacherName).append(".\n");
         sb.append("\nNow, generate the final test.\n");
 
         return sb.toString();
     }
 
     /**
-     * Formats the AI response for clean display and extraction.
+     * Cleans and formats the AI response for a clean test layout.
      */
-    private String formatResponse(String response) {
+    private String formatResponse(String response, String teacherName) {
         try {
             JSONObject jsonObject = new JSONObject(response);
             if (jsonObject.has("choices")) {
@@ -95,7 +89,7 @@ public class AIService {
                 }
             }
         } catch (Exception ignored) {
-            // Response might not be JSON — ignore and continue
+            // Response might not be JSON — ignore
         }
 
         // --- Clean formatting ---
@@ -106,39 +100,44 @@ public class AIService {
                 .replaceAll("```", "")
                 .replaceAll("\\\\n", "\n");
 
-        // Remove Markdown bold/italics
+        // Remove Markdown formatting
         cleaned = cleaned
                 .replaceAll("\\*\\*(.*?)\\*\\*", "$1")
-                .replaceAll("\\*(.*?)\\*", "$1");
+                .replaceAll("\\*(.*?)\\*", "$1")
+                .replaceAll("(?m)^#+\\s*", "");
 
-        // Remove markdown headers (#)
-        cleaned = cleaned.replaceAll("(?m)^#+\\s*", "");
-
-        // Clean extra placeholders
+        // Clean up placeholders and duplicates
         cleaned = cleaned.replace("[Teacher]", "")
                 .replace("[Name]", "")
                 .replace("Teacher: Teacher", "")
                 .replace("Student: Name", "");
 
-        // Normalize question numbering
+        // Normalize question numbering (1., Q1:, etc.)
         cleaned = cleaned.replaceAll("(?m)^\\s*(\\d+)\\)\\s*", "$1. ");
-        cleaned = cleaned.replaceAll("(?m)^\\s*(Q\\d+)\\s*[:.-]?\\s*", "$1. ");
+        cleaned = cleaned.replaceAll("(?m)^\\s*(Q\\d+)[:.-]?\\s*", "$1. ");
 
-        // Ensure marks at end e.g. "(2 marks)"
+        // Normalize marks
         cleaned = cleaned.replaceAll("(?m)^\\(?(\\d+)\\s*marks?\\)?\\s*(.*)", "$2 ($1 marks)");
 
-        // Remove duplicated blank lines and tidy spacing
-        cleaned = cleaned.replaceAll("[ \\t]+", " ").replaceAll("\\n{3,}", "\n\n").trim();
+        // Tidy up spacing and line breaks
+        cleaned = cleaned.replaceAll("[ \\t]+", " ")
+                .replaceAll("\\n{3,}", "\n\n")
+                .trim();
 
-        // Add neat header/footer for a test-like structure
-        if (!cleaned.startsWith("Test:")) {
-            cleaned = "--------------------------------------------------\n"
-                    + "Generated Test Paper\n"
-                    + "--------------------------------------------------\n\n"
-                    + cleaned
-                    + "\n\n--------------------------------------------------\nEnd of Test\n--------------------------------------------------";
+        // --- Build final formatted test layout ---
+        StringBuilder formatted = new StringBuilder();
+        formatted.append("--------------------------------------------------\n");
+
+        // Add teacher line — blank if not provided
+        if (teacherName == null || teacherName.trim().isEmpty()) {
+            formatted.append("Teacher: ________________________\n\n");
+        } else {
+            formatted.append("Teacher: ").append(teacherName).append("\n\n");
         }
 
-        return cleaned;
+        formatted.append(cleaned).append("\n\n");
+        formatted.append("--------------------------------------------------\nEnd of Test\n--------------------------------------------------");
+
+        return formatted.toString();
     }
 }
