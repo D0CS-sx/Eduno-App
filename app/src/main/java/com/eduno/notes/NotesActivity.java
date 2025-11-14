@@ -3,18 +3,20 @@ package com.eduno.notes;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.eduno.R;
@@ -114,24 +116,15 @@ public class NotesActivity extends AppCompatActivity {
     // Display notes from Firebase
     private void displayNotes(List<Note> notes) {
         notesContainer.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
         for (Note note : notes) {
-            RelativeLayout layout = new RelativeLayout(this);
-            RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
-            layoutParams.setMargins(0, 0, 0, 16);
-            layout.setLayoutParams(layoutParams);
-            layout.setPadding(24, 24, 24, 24);
+            CardView cardView = (CardView) inflater.inflate(R.layout.item_note, notesContainer, false);
+            TextView noteName = cardView.findViewById(R.id.noteName);
+            ImageButton deleteButton = cardView.findViewById(R.id.deleteButton);
+            CheckBox noteCheckBox = cardView.findViewById(R.id.noteCheckBox);
 
-            TextView tv = new TextView(this);
-            tv.setText(note.getTitle());
-            tv.setTextSize(16);
-
-            ImageButton deleteButton = new ImageButton(this);
-            deleteButton.setImageResource(android.R.drawable.ic_delete);
-            deleteButton.setBackground(null);
-            RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.WRAP_CONTENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
-            params.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-            params.addRule(RelativeLayout.CENTER_VERTICAL);
-            deleteButton.setLayoutParams(params);
+            noteName.setText(note.getTitle());
+            noteCheckBox.setVisibility(View.GONE);
 
             deleteButton.setOnClickListener(v -> {
                 viewModel.deleteNote(note, new NotesRepository.UploadCallback() {
@@ -147,9 +140,7 @@ public class NotesActivity extends AppCompatActivity {
                 });
             });
 
-            layout.addView(tv);
-            layout.addView(deleteButton);
-            notesContainer.addView(layout);
+            notesContainer.addView(cardView);
         }
     }
 }

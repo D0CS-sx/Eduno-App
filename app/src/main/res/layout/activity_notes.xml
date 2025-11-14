@@ -16,6 +16,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/upload_new_note"
+        android:backgroundTint="@color/icon_tint_darkblue"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"/>
 
@@ -29,6 +30,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
+        android:background="@color/background"
         android:layout_marginTop="@dimen/margin_medium"
         android:contentDescription="@string/cd_notes_scroll_view">
 
@@ -37,7 +39,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@android:color/darker_gray"
+            android:background="@android:color/background_light"
             android:padding="@dimen/screen_padding"/>
     </ScrollView>
 
