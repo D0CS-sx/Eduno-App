@@ -29,7 +29,7 @@
     <string name="home_welcome">Welcome back!</string>
     <string name="home_subtitle">Ready to learn something new today?</string>
     <string name="quick_stats">Quick Stats</string>
-    <string name="challenges_completed">Challenges Completed</string>
+    <string name="daily_challenge_streak">Daily Challenge Streak</string>
     <string name="challenges_completed_value"></string>
     <string name="challenges_completed_trend"></string>
     <string name="study_streak">Study Streak</string>
@@ -39,8 +39,8 @@
     <string name="notes_uploaded_value"></string>
     <string name="notes_uploaded_trend"></string>
     <string name="learning_hub">Learning Hub</string>
-    <string name="collaboration_room">Collaboration Room</string>
-    <string name="collaboration_room_desc">Chat with classmates and teachers</string>
+    <string name="collaboration_room">Collaboration </string>
+    <string name="collaboration_room_desc">Chat with classmates</string>
     <string name="challenges">Challenges</string>
     <string name="challenges_desc">Solo and group learning challenges</string>
     <string name="notes_tool">Notes Tool</string>

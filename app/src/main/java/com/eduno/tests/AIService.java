@@ -15,11 +15,10 @@ public class AIService {
 
     private static final String BACKEND_URL = "https://eduno-app.onrender.com/openai";
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
-
     private final OkHttpClient client = new OkHttpClient();
 
     public String generateTestContent(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
-        String prompt = buildPrompt(selectedNotes, totalMarks, teacherName, studentName);
+        String prompt = buildPrompt(selectedNotes, totalMarks);
 
         try {
             JSONObject json = new JSONObject();
@@ -32,7 +31,7 @@ public class AIService {
                     .build();
 
             try (Response response = client.newCall(request).execute()) {
-                if (response.isSuccessful()) {
+                if (response.isSuccessful() && response.body() != null) {
                     String result = response.body().string();
                     return formatResponse(result);
                 } else {
@@ -41,25 +40,37 @@ public class AIService {
             }
         } catch (IOException e) {
             Log.e("AIService", "Network error", e);
-            return "Error: Network issue while contacting backend.";
+            return "⚠️ Network error while contacting backend.";
         } catch (Exception e) {
             Log.e("AIService", "Unexpected error", e);
-            return "Error: " + e.getMessage();
+            return "⚠️ Unexpected error: " + e.getMessage();
         }
     }
 
-    private String buildPrompt(List<String> selectedNotes, int totalMarks, String teacherName, String studentName) {
+    private String buildPrompt(List<String> selectedNotes, int totalMarks) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Generate a test based on the following topics:\n\n");
+        sb.append("You are an educational test creator.\n");
+        sb.append("Generate a structured, professional test based on the following notes:\n\n");
         for (String note : selectedNotes) {
-            sb.append("- ").append(note).append("\n");
+            sb.append("• ").append(note).append("\n");
         }
-        sb.append("\nTotal Marks: ").append(totalMarks).append("\n");
-        sb.append("Teacher: ").append(teacherName).append("\n");
-        if (studentName != null && !studentName.isEmpty()) {
-            sb.append("Student: ").append(studentName).append("\n");
-        }
-        sb.append("\nInclude clear, numbered questions with mark allocations.");
+
+        sb.append("\n--- TEST REQUIREMENTS ---\n");
+        sb.append("- Total Marks: ").append(totalMarks).append("\n");
+        sb.append("- Include both short and long questions with mark allocations.\n");
+        sb.append("- Use a clear layout:\n");
+        sb.append("  Section A: Short Questions\n");
+        sb.append("  Section B: Long/Structured Questions\n");
+        sb.append("- Show marks in brackets at the end of each question.\n");
+        sb.append("- Do not include any unnecessary formatting or markdown symbols.\n");
+        sb.append("- Format like a real test paper, example:\n");
+        sb.append("\nExample Format:\n");
+        sb.append("--------------------------------------------------\n");
+        sb.append("Test: [Topic Name]\n\n");
+        sb.append("Section A: Short Questions\n1. Question text (2 marks)\n\n");
+        sb.append("Section B: Long Questions\n4. Question text (10 marks)\n--------------------------------------------------\n");
+        sb.append("\nNow, generate the final test.\n");
+
         return sb.toString();
     }
 
@@ -67,48 +78,70 @@ public class AIService {
         try {
             JSONObject jsonObject = new JSONObject(response);
             if (jsonObject.has("choices")) {
-                JSONArray choicesArray = jsonObject.getJSONArray("choices");
-                if (choicesArray.length() > 0) {
-                    JSONObject choice = choicesArray.getJSONObject(0);
+                JSONArray choices = jsonObject.getJSONArray("choices");
+                if (choices.length() > 0) {
+                    JSONObject choice = choices.getJSONObject(0);
                     if (choice.has("message")) {
-                        JSONObject message = choice.getJSONObject("message");
-                        if (message.has("content")) {
-                            response = message.getString("content");
-                        }
+                        response = choice.getJSONObject("message").optString("content", response);
                     } else if (choice.has("text")) {
-                        response = choice.getString("text");
+                        response = choice.optString("text", response);
                     }
                 }
             }
-        } catch (Exception e) {
-            // Not JSON, ignore
+        } catch (Exception ignored) {
+            // Not JSON — ignore
         }
 
+        // --- Safe text cleanup ---
         String cleaned = response
-                .replace("\\n", "\n")
-                .replaceAll("(?i)\\*reply\\*:?\\s*", "")
-                .replaceAll("(?i)Teacher:\\s*Teacher", "")
-                .replaceAll("(?i)Student:\\s*Name", "")
-                .replaceAll("(?i)###", "")
+                .replaceAll("(?i)\\{?\\s*\\\"?reply\\\"?\\s*:?\\s*\\\"?", "")
+                .replaceAll("\\}+\\s*$", "")
                 .replaceAll("```[a-zA-Z]*", "")
                 .replaceAll("```", "")
-                .replaceAll("(?m)^\\s*\\d+\\.", "")
-                .replaceAll("\\n{2,}", "\n\n")
+                .replaceAll("\\\\n", "\n");
+
+        // Remove bold/italic Markdown
+        cleaned = cleaned
+                .replaceAll("\\*\\*(.*?)\\*\\*", "$1")
+                .replaceAll("\\*(.*?)\\*", "$1");
+
+        // Remove markdown headers
+        cleaned = cleaned.replaceAll("(?m)^#+\\s*", "");
+
+        // Remove placeholders
+        cleaned = cleaned.replace("[Teacher]", "")
+                .replace("[Name]", "")
+                .replace("Teacher: Teacher", "")
+                .replace("Student: Name", "");
+
+        // Normalize numbering and marks
+        cleaned = cleaned.replaceAll("(?m)^\\s*(\\d+)\\)\\s*", "$1. ");
+        cleaned = cleaned.replaceAll("(?m)^\\s*(Q\\d+)\\s*[:.-]?\\s*", "$1. ");
+        cleaned = cleaned.replaceAll("(?m)^\\(?(\\d+)\\s*marks?\\)?\\s*(.*)", "$2 ($1 marks)");
+
+        // Clean up whitespace
+        cleaned = cleaned.replaceAll("[ \\t]+", " ")
+                .replaceAll("\\n{3,}", "\n\n")
                 .trim();
 
-        cleaned = cleaned.replaceAll("\\((\\d+)\\s*marks?\\)\\s*(?=[A-Z])", "");
-        cleaned = cleaned.replaceAll("(?i)\\*?\\(\\s*(\\d+)\\s*marks?\\s*\\)\\*?", " ($1 marks)");
-
-        // --- Replace <b> tags with ** for bold ---
+        // Add neat header/footer and section separators
         cleaned = cleaned
-                .replaceAll("(?m)^(?=Part [A-Z]:)", "**")
-                .replaceAll("(?m)(Part [A-Z]:.*?)$", "$1**")
-                .replaceAll("(?i)(Total Marks:)", "**$1**")
-                .replaceAll("(?i)(Section [A-Z]:)", "**$1**")
-                .replaceAll("(?i)(End of Test)", "**$1**");
+                .replaceAll("(?m)^Section A: Short Questions", "Section A: Short Questions\n--------------------------------------------------")
+                .replaceAll("(?m)^Section B: Long Questions", "Section B: Long Questions\n--------------------------------------------------")
+                .replaceAll("(?m)\\n(\\d+\\.)", "\n\n$1"); // extra spacing between questions
 
-        cleaned = cleaned.replaceAll("(?m)(?=Part|Section)", "\n\n");
+        if (!cleaned.startsWith("Test:")) {
+            cleaned = "--------------------------------------------------\n"
+                    + "Generated Test Paper\n"
+                    + "--------------------------------------------------\n\n"
+                    + cleaned
+                    + "\n\n--------------------------------------------------\nEnd of Test\n--------------------------------------------------";
+        }
 
-        return cleaned.trim();
+        return cleaned;
     }
 }
+
+
+
+

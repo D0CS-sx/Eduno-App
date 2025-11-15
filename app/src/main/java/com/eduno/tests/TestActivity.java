@@ -59,7 +59,7 @@ public class TestActivity extends AppCompatActivity {
         testViewModel.getNotes().observe(this, notes -> {
             notesList.clear();
             notesList.addAll(notes);
-            notesAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_multiple_choice, notesList);
+            notesAdapter = new ArrayAdapter<>(this, R.layout.custom_list_item_multiple_choice, notesList);
             notesListView.setAdapter(notesAdapter);
             notesListView.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
         });
@@ -91,7 +91,7 @@ public class TestActivity extends AppCompatActivity {
 
         Toast.makeText(this, "Generating test, please wait...", Toast.LENGTH_SHORT).show();
         executor.execute(() -> {
-            String testContent = testViewModel.generateTest(selectedNotes, totalMarks, "Teacher", "Name");
+            String testContent = testViewModel.generateTest(selectedNotes, totalMarks,"", "");;
 
             runOnUiThread(() -> {
                 String[] options = {"Generate PDF", "Generate Word"};
@@ -207,7 +207,6 @@ public class TestActivity extends AppCompatActivity {
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         paint.setTextSize(12);
 
-        int questionNumber = 1;
         int maxY = pageInfo.getPageHeight() - 70;
         int maxWidth = 480;
 
@@ -237,10 +236,9 @@ public class TestActivity extends AppCompatActivity {
                             canvas = page.getCanvas();
                             y = 70;
                         }
-                        drawFormattedLine(canvas, questionNumber + ". " + currentLine.toString().trim(), marginLeft, y, paint);
+                        drawFormattedLine(canvas, currentLine.toString().trim(), marginLeft, y, paint);
                         y += 20;
                         currentLine = new StringBuilder(word + " ");
-                        questionNumber++;
                     } else {
                         currentLine.append(word).append(" ");
                     }
@@ -254,9 +252,8 @@ public class TestActivity extends AppCompatActivity {
                         canvas = page.getCanvas();
                         y = 70;
                     }
-                    drawFormattedLine(canvas, questionNumber + ". " + currentLine.toString().trim(), marginLeft, y, paint);
+                    drawFormattedLine(canvas, currentLine.toString().trim(), marginLeft, y, paint);
                     y += 25;
-                    questionNumber++;
                 }
             }
         }

@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 public class HomeViewModel extends ViewModel implements ChallengeRepository.StateUpdateCallback {
 
-    private final MutableLiveData<Integer> challengesCompleted = new MutableLiveData<>();
+    private final MutableLiveData<Integer> dailyChallengeStreak = new MutableLiveData<>();
     private final MutableLiveData<Integer> studyStreak = new MutableLiveData<>();
     private final MutableLiveData<Integer> notesUploaded = new MutableLiveData<>();
     private final NotesRepository notesRepository;
@@ -30,8 +30,8 @@ public class HomeViewModel extends ViewModel implements ChallengeRepository.Stat
         challengeRepository = new ChallengeRepository(this);
     }
 
-    public LiveData<Integer> getChallengesCompleted() {
-        return challengesCompleted;
+    public LiveData<Integer> getDailyChallengeStreak() {
+        return dailyChallengeStreak;
     }
 
     public LiveData<Integer> getStudyStreak() {
@@ -56,7 +56,7 @@ public class HomeViewModel extends ViewModel implements ChallengeRepository.Stat
 
     @Override
     public void onStateUpdate(ChallengeViewState newState) {
-        challengesCompleted.postValue(newState.getSoloChallenges().size() + newState.getGroupChallenges().size());
+        dailyChallengeStreak.postValue(newState.getUserStreak());
         studyStreak.postValue(newState.getUserStreak());
         notesRepository.getNotes(notes -> {
             updateRecentActivities(newState, notes);

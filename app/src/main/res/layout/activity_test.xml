@@ -29,7 +29,7 @@
     <Spinner
         android:id="@+id/marksSpinner"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="48dp"
         android:entries="@array/marks_options"
         android:spinnerMode="dropdown"
         android:layout_marginBottom="16dp"/>
@@ -47,9 +47,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:choiceMode="multipleChoice"
-        android:divider="@android:color/darker_gray"
-        android:dividerHeight="1dp"/>
+        android:choiceMode="multipleChoice" />
 
     <!-- Generate Button -->
     <Button
@@ -57,7 +55,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Generate Test"
-        android:backgroundTint="@color/icon_tint_purple"
+        android:backgroundTint="@color/icon_tint_darkblue"
         android:textColor="@android:color/white"
         android:layout_marginTop="12dp"
         android:layout_marginBottom="12dp"/>

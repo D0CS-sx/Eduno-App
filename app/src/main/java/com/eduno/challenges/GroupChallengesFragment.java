@@ -13,8 +13,9 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.eduno.R;
+import com.eduno.chat.Team;
 import com.eduno.model.Challenge;
-import com.eduno.challenges.ChallengeViewState;
+import com.eduno.model.Note;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import android.widget.ArrayAdapter;
@@ -29,6 +30,7 @@ public class GroupChallengesFragment extends Fragment implements ChallengeViewMo
     private TextView emptyStateText;
     private GroupChallengeAdapter adapter;
     private Button createGroupChallengeBtn;
+    private List<Team> availableTeams = new ArrayList<>();
 
     public void setViewModel(ChallengeViewModel viewModel) {
         this.viewModel = viewModel;
@@ -41,6 +43,7 @@ public class GroupChallengesFragment extends Fragment implements ChallengeViewMo
         initializeViews(view);
         setupRecyclerView();
         setupClickListeners();
+        loadAvailableTeams();
         return view;
     }
 
@@ -80,22 +83,240 @@ public class GroupChallengesFragment extends Fragment implements ChallengeViewMo
         groupChallengesRecyclerView.setAdapter(adapter);
 
         adapter.setOnChallengeClickListener(challenge -> {
-            if (getContext() != null) {
-                android.widget.Toast.makeText(getContext(), "Starting group challenge: " + challenge.getTitle(), android.widget.Toast.LENGTH_SHORT).show();
-            }
-        });
+            if (challenge.getQuestions() != null && !challenge.getQuestions().isEmpty()) {
+                QuestionFragment questionFragment = QuestionFragment.newInstance(challenge, "group");
+                questionFragment.setViewModel(viewModel);
 
-        adapter.setOnLeaderboardClickListener(challenge -> {
-            if (getContext() != null) {
-                android.widget.Toast.makeText(getContext(), "Showing leaderboard for: " + challenge.getTitle(), android.widget.Toast.LENGTH_SHORT).show();
+                getParentFragmentManager().beginTransaction()
+                        .replace(R.id.challengeFragmentContainer, questionFragment)
+                        .addToBackStack(null)
+                        .commit();
+            } else {
+                showToast("No questions available");
             }
         });
     }
 
+    private void loadAvailableTeams() {
+        viewModel.loadUserTeams(new ChallengeViewModel.TeamsCallback() {
+            @Override
+            public void onTeamsLoaded(List<Team> teams) {
+                availableTeams.clear();
+                availableTeams.addAll(teams);
+                updateCreateButtonState();
+            }
+
+            @Override
+            public void onError(String error) {
+                showToast("Error loading teams: " + error);
+                updateCreateButtonState();
+            }
+        });
+    }
+
+    private void updateCreateButtonState() {
+        if (getActivity() != null) {
+            getActivity().runOnUiThread(() -> {
+                createGroupChallengeBtn.setEnabled(!availableTeams.isEmpty());
+                if (availableTeams.isEmpty()) {
+                    createGroupChallengeBtn.setText("Join a Team First");
+                } else {
+                    createGroupChallengeBtn.setText("Create Group Challenge");
+                }
+            });
+        }
+    }
+
     private void setupClickListeners() {
         createGroupChallengeBtn.setOnClickListener(v -> {
+            if (availableTeams.isEmpty()) {
+                showToast("Join a team first to create group challenges");
+                return;
+            }
             showCreateGroupChallengeDialog();
         });
+    }
+
+    private void showCreateGroupChallengeDialog() {
+        MaterialAlertDialogBuilder dialogBuilder = new MaterialAlertDialogBuilder(requireContext());
+        dialogBuilder.setTitle("Create Group Challenge");
+
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_create_group_challenge, null);
+        dialogBuilder.setView(dialogView);
+
+        TextInputEditText titleInput = dialogView.findViewById(R.id.titleInput);
+        TextInputEditText descriptionInput = dialogView.findViewById(R.id.descriptionInput);
+        Spinner difficultySpinner = dialogView.findViewById(R.id.difficultySpinner);
+        Spinner teamSpinner = dialogView.findViewById(R.id.teamSpinner);
+        TextInputEditText questionCountInput = dialogView.findViewById(R.id.questionCountInput);
+        TextView validationMessage = dialogView.findViewById(R.id.validationMessage);
+        TextView teamNotesInfo = dialogView.findViewById(R.id.teamNotesInfo);
+
+        setupDifficultySpinner(difficultySpinner);
+        setupTeamSpinner(teamSpinner);
+
+        // Set default question count
+        if (questionCountInput != null && questionCountInput.getText().toString().isEmpty()) {
+            questionCountInput.setText("10");
+        }
+
+        dialogBuilder.setPositiveButton("Generate", (dialog, which) -> {
+            String title = titleInput != null ? titleInput.getText().toString().trim() : "";
+            String description = descriptionInput != null ? descriptionInput.getText().toString().trim() : "";
+            String difficulty = difficultySpinner != null ? difficultySpinner.getSelectedItem().toString() : "Medium";
+            Team selectedTeam = teamSpinner != null ? (Team) teamSpinner.getSelectedItem() : null;
+            String questionCountStr = questionCountInput != null ? questionCountInput.getText().toString().trim() : "";
+
+            if (validateGroupChallengeInputs(title, description, questionCountStr, selectedTeam, validationMessage)) {
+                int questionCount = Integer.parseInt(questionCountStr);
+                generateGroupChallenge(title, description, difficulty, questionCount, selectedTeam);
+            }
+        });
+
+        dialogBuilder.setNegativeButton("Cancel", (dialog, which) -> {
+            dialog.dismiss();
+        });
+
+        dialogBuilder.show();
+    }
+
+    private void setupDifficultySpinner(Spinner spinner) {
+        if (spinner == null) return;
+
+        String[] difficulties = {"Easy", "Medium", "Hard"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, difficulties);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+    }
+
+    private void setupTeamSpinner(Spinner spinner) {
+        if (spinner == null) return;
+
+        TeamSpinnerAdapter adapter = new TeamSpinnerAdapter(requireContext(), availableTeams);
+        spinner.setAdapter(adapter);
+    }
+
+    private boolean validateGroupChallengeInputs(String title, String description, String questionCountStr,
+                                                 Team selectedTeam, TextView validationMessage) {
+        if (title.isEmpty()) {
+            showValidationError(validationMessage, "Please enter a challenge title");
+            return false;
+        }
+
+        if (description.isEmpty()) {
+            showValidationError(validationMessage, "Please enter a challenge description");
+            return false;
+        }
+
+        if (questionCountStr.isEmpty()) {
+            showValidationError(validationMessage, "Please enter the number of questions");
+            return false;
+        }
+
+        try {
+            int questionCount = Integer.parseInt(questionCountStr);
+            if (questionCount < 1 || questionCount > 50) {
+                showValidationError(validationMessage, "Please enter between 1-50 questions");
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            showValidationError(validationMessage, "Please enter a valid number for questions");
+            return false;
+        }
+
+        if (selectedTeam == null) {
+            showValidationError(validationMessage, "Please select a team");
+            return false;
+        }
+
+        // Clear any previous error
+        if (validationMessage != null) {
+            validationMessage.setVisibility(View.GONE);
+        }
+        return true;
+    }
+
+    private void generateGroupChallenge(String title, String description, String difficulty,
+                                        int questionCount, Team selectedTeam) {
+        if (!viewModel.isRepositoryInitialized()) {
+            showToast("System not ready. Please try again.");
+            return;
+        }
+
+        showGeneratingState(true, "Generating group challenge with AI...");
+
+        viewModel.loadTeamNotes(selectedTeam.getId(), new ChallengeViewModel.NotesCallback() {
+            @Override
+            public void onNotesLoaded(List<Note> notes) {
+                List<String> selectedNoteTitles = new ArrayList<>();
+                for (Note note : notes) {
+                    if (note.getTitle() != null && !note.getTitle().isEmpty()) {
+                        selectedNoteTitles.add(note.getTitle());
+                    }
+                }
+
+                if (selectedNoteTitles.isEmpty()) {
+                    showGeneratingState(false, "");
+                    showToast("No notes available in this team. Please add notes to your team first.");
+                    return;
+                }
+
+                // Use team members as participants
+                List<String> participants = selectedTeam.getMembers();
+                if (participants == null || participants.isEmpty()) {
+                    participants = new ArrayList<>();
+                    // Add current user as default participant
+                    participants.add("current_user");
+                }
+
+                viewModel.generateChallengeWithAI(title, description, difficulty, questionCount,
+                        selectedNoteTitles, "group", participants, new ChallengeViewModel.ChallengeGenerationCallback() {
+                            @Override
+                            public void onChallengeGenerated(Challenge challenge) {
+                                showGeneratingState(false, "");
+                                showToast("AI Group challenge created successfully!");
+                                updateUI(viewModel.getCurrentState());
+                                if (groupChallengesRecyclerView != null) {
+                                    groupChallengesRecyclerView.smoothScrollToPosition(0);
+                                }
+                            }
+
+                            @Override
+                            public void onValidationError(String error) {
+                                showGeneratingState(false, "");
+                                showToast("Validation error: " + error);
+                            }
+
+                            @Override
+                            public void onGenerationError(String error) {
+                                showGeneratingState(false, "");
+                                showToast("AI Generation failed: " + error);
+                            }
+                        });
+            }
+
+            @Override
+            public void onError(String error) {
+                showGeneratingState(false, "");
+                showToast("Error loading team notes: " + error);
+            }
+        });
+    }
+
+    private void showGeneratingState(boolean generating, String message) {
+        if (getActivity() != null) {
+            getActivity().runOnUiThread(() -> {
+                if (generating) {
+                    createGroupChallengeBtn.setEnabled(false);
+                    createGroupChallengeBtn.setText(message);
+                    loadingProgress.setVisibility(View.VISIBLE);
+                } else {
+                    createGroupChallengeBtn.setEnabled(!availableTeams.isEmpty());
+                    createGroupChallengeBtn.setText(availableTeams.isEmpty() ? "Join a Team First" : "Create Group Challenge");
+                    loadingProgress.setVisibility(View.GONE);
+                }
+            });
+        }
     }
 
     private void updateUI(ChallengeViewState state) {
@@ -114,122 +335,21 @@ public class GroupChallengesFragment extends Fragment implements ChallengeViewMo
             }
 
             loadingProgress.setVisibility(state.isLoading() ? View.VISIBLE : View.GONE);
-            createGroupChallengeBtn.setEnabled(!state.isLoading());
         }
     }
 
-    private void showCreateGroupChallengeDialog() {
-        MaterialAlertDialogBuilder dialogBuilder = new MaterialAlertDialogBuilder(requireContext());
-        dialogBuilder.setTitle("Create Group Challenge");
-
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_create_group_challenge, null);
-        dialogBuilder.setView(dialogView);
-
-        // Initialize dialog views
-        TextInputEditText titleInput = dialogView.findViewById(R.id.titleInput);
-        TextInputEditText descriptionInput = dialogView.findViewById(R.id.descriptionInput);
-        Spinner topicSpinner = dialogView.findViewById(R.id.topicSpinner);
-        Spinner difficultySpinner = dialogView.findViewById(R.id.difficultySpinner);
-        TextInputEditText questionCountInput = dialogView.findViewById(R.id.questionCountInput);
-        TextInputEditText participantsInput = dialogView.findViewById(R.id.participantsInput);
-
-        // Setup spinners
-        setupTopicSpinner(topicSpinner);
-        setupDifficultySpinner(difficultySpinner);
-
-        dialogBuilder.setPositiveButton("Create", (dialog, which) -> {
-            String title = titleInput.getText() != null ? titleInput.getText().toString().trim() : "";
-            String description = descriptionInput.getText() != null ? descriptionInput.getText().toString().trim() : "";
-            String topic = topicSpinner.getSelectedItem().toString();
-            String difficulty = difficultySpinner.getSelectedItem().toString();
-            String questionCountStr = questionCountInput.getText() != null ? questionCountInput.getText().toString().trim() : "";
-            String participantsStr = participantsInput.getText() != null ? participantsInput.getText().toString().trim() : "";
-
-            // Validate inputs
-            if (validateInputs(title, description, questionCountStr, participantsStr)) {
-                int questionCount = Integer.parseInt(questionCountStr);
-                List<String> participants = parseParticipants(participantsStr);
-
-                if (viewModel != null) {
-                    viewModel.generateCustomGroupChallenge(topic, difficulty, questionCount, participants);
-                }
-            }
-        });
-
-        dialogBuilder.setNegativeButton("Cancel", (dialog, which) -> {
-            dialog.dismiss();
-        });
-
-        dialogBuilder.show();
-    }
-
-    private void setupTopicSpinner(Spinner spinner) {
-        String[] topics = {"Mathematics", "Science", "History", "Geography", "Literature", "Computer Science", "General Knowledge"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, topics);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-    }
-
-    private void setupDifficultySpinner(Spinner spinner) {
-        String[] difficulties = {"Easy", "Medium", "Hard"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, difficulties);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-    }
-
-    private boolean validateInputs(String title, String description, String questionCountStr, String participantsStr) {
-        if (title.isEmpty()) {
-            showError("Please enter a challenge title");
-            return false;
-        }
-
-        if (description.isEmpty()) {
-            showError("Please enter a challenge description");
-            return false;
-        }
-
-        if (questionCountStr.isEmpty()) {
-            showError("Please enter the number of questions");
-            return false;
-        }
-
-        try {
-            int questionCount = Integer.parseInt(questionCountStr);
-            if (questionCount < 1 || questionCount > 50) {
-                showError("Question count must be between 1 and 50");
-                return false;
-            }
-        } catch (NumberFormatException e) {
-            showError("Please enter a valid number for questions");
-            return false;
-        }
-
-        if (participantsStr.isEmpty()) {
-            showError("Please enter at least one participant");
-            return false;
-        }
-
-        return true;
-    }
-
-    private List<String> parseParticipants(String participantsStr) {
-        // Split by commas and trim whitespace
-        String[] participantArray = participantsStr.split(",");
-        List<String> participants = new ArrayList<>();
-
-        for (String participant : participantArray) {
-            String trimmed = participant.trim();
-            if (!trimmed.isEmpty()) {
-                participants.add(trimmed);
-            }
-        }
-
-        return participants;
-    }
-
-    private void showError(String message) {
+    private void showToast(String message) {
         if (getContext() != null) {
             android.widget.Toast.makeText(getContext(), message, android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showValidationError(TextView validationMessage, String message) {
+        if (validationMessage != null) {
+            validationMessage.setText(message);
+            validationMessage.setVisibility(View.VISIBLE);
+        } else {
+            showToast(message);
         }
     }
 }

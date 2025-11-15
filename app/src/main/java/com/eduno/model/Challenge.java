@@ -1,16 +1,19 @@
 package com.eduno.model;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
-public class Challenge {
+public class Challenge implements Parcelable {
     private String id;
     private String title;
     private String description;
     private String type; // "daily", "solo", "group"
     private String topic;
-    private List<Question> questions; // Add this field
+    private List<Question> questions;
     private Date createdAt;
     private Boolean isActive;
     private Integer timeLimit;
@@ -23,6 +26,78 @@ public class Challenge {
     private List<ScoreEntry> leaderboard;
 
     public Challenge() {}
+
+    protected Challenge(Parcel in) {
+        id = in.readString();
+        title = in.readString();
+        description = in.readString();
+        type = in.readString();
+        topic = in.readString();
+        questions = in.createTypedArrayList(Question.CREATOR);
+        long tmpCreatedAt = in.readLong();
+        createdAt = tmpCreatedAt == -1 ? null : new Date(tmpCreatedAt);
+        byte tmpIsActive = in.readByte();
+        isActive = tmpIsActive == 0 ? null : tmpIsActive == 1;
+        if (in.readByte() == 0) {
+            timeLimit = null;
+        } else {
+            timeLimit = in.readInt();
+        }
+        difficulty = in.readString();
+        if (in.readByte() == 0) {
+            questionCount = null;
+        } else {
+            questionCount = in.readInt();
+        }
+        leaderId = in.readString();
+        participants = in.createStringArrayList();
+        leaderboard = in.createTypedArrayList(ScoreEntry.CREATOR);
+    }
+
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+        dest.writeString(id);
+        dest.writeString(title);
+        dest.writeString(description);
+        dest.writeString(type);
+        dest.writeString(topic);
+        dest.writeTypedList(questions);
+        dest.writeLong(createdAt != null ? createdAt.getTime() : -1);
+        dest.writeByte((byte) (isActive == null ? 0 : isActive ? 1 : 2));
+        if (timeLimit == null) {
+            dest.writeByte((byte) 0);
+        } else {
+            dest.writeByte((byte) 1);
+            dest.writeInt(timeLimit);
+        }
+        dest.writeString(difficulty);
+        if (questionCount == null) {
+            dest.writeByte((byte) 0);
+        } else {
+            dest.writeByte((byte) 1);
+            dest.writeInt(questionCount);
+        }
+        dest.writeString(leaderId);
+        dest.writeStringList(participants);
+        dest.writeTypedList(leaderboard);
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    public static final Creator<Challenge> CREATOR = new Creator<Challenge>() {
+        @Override
+        public Challenge createFromParcel(Parcel in) {
+            return new Challenge(in);
+        }
+
+        @Override
+        public Challenge[] newArray(int size) {
+            return new Challenge[size];
+        }
+    };
 
     // Getters and setters
     public String getId() { return id; }
@@ -41,7 +116,7 @@ public class Challenge {
     public void setTopic(String topic) { this.topic = topic; }
 
     public List<Question> getQuestions() { return questions; }
-    public void setQuestions(List<Question> questions) { this.questions = questions; } // Add this setter
+    public void setQuestions(List<Question> questions) { this.questions = questions; }
 
     public Date getCreatedAt() { return createdAt; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
@@ -72,11 +147,11 @@ public class Challenge {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Challenge challenge = (Challenge) o;
-        return Objects.equals(id, challenge.id);
+        return id != null ? id.equals(challenge.id) : challenge.id == null;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return id != null ? id.hashCode() : 0;
     }
 }
