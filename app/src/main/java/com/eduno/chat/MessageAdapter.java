@@ -17,18 +17,30 @@ import java.util.Locale;
 
 public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageViewHolder> {
 
+    // =================================================================
+    // NEW: Interface for handling actions in the Activity (like deletion)
+    // =================================================================
+    public interface OnMessageActionListener {
+        /**
+         * Called when a message needs to be acted upon (e.g., deleted).
+         * @param message The message object to be deleted.
+         */
+        void onDeleteAction(Message message);
+    }
+
     private static final int VIEW_TYPE_MESSAGE_SENT = 1;
     private static final int VIEW_TYPE_MESSAGE_RECEIVED = 2;
 
     private List<Message> messageList;
     private String currentUserId;
+    private final OnMessageActionListener listener; // NEW: Store the listener
 
-    public MessageAdapter(List<Message> messageList) {
+    // MODIFIED CONSTRUCTOR: Accept the listener and simplify currentUserId retrieval
+    public MessageAdapter(List<Message> messageList, OnMessageActionListener listener, String currentUserId) {
         this.messageList = messageList;
-        // Get the current user ID for determining message alignment
-        this.currentUserId = FirebaseAuth.getInstance().getCurrentUser() != null ?
-                FirebaseAuth.getInstance().getCurrentUser().getUid() :
-                "";
+        this.listener = listener;
+        // Use the ID passed from the Activity for reliable check
+        this.currentUserId = currentUserId;
     }
 
     @Override
@@ -53,6 +65,23 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageV
     public void onBindViewHolder(@NonNull MessageViewHolder holder, int position) {
         Message message = messageList.get(position);
         holder.bind(message, getItemViewType(position));
+
+        // =================================================================
+        // NEW: Long Press Listener for Deletion
+        // =================================================================
+        if (message.getSenderId().equals(currentUserId)) {
+            // Only allow long press for messages sent by the current user
+            holder.itemView.setOnLongClickListener(v -> {
+                if (listener != null) {
+                    listener.onDeleteAction(message);
+                    return true; // Consume the long click event
+                }
+                return false;
+            });
+        } else {
+            // Disable long press on messages sent by others
+            holder.itemView.setOnLongClickListener(null);
+        }
     }
 
     @Override
@@ -67,6 +96,7 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageV
     }
 
     public static class MessageViewHolder extends RecyclerView.ViewHolder {
+        // ... (existing MessageViewHolder implementation)
         TextView senderText, bodyText, timeText;
 
         public MessageViewHolder(@NonNull View itemView) {
@@ -85,10 +115,6 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageV
                 SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.getDefault());
                 timeText.setText(sdf.format(new Date(message.getTimestamp())));
             }
-
-            // Optional: Adjust alignment based on VIEW_TYPE (e.g., using Gravity)
-            // This would require more complex logic, but you can use the viewType
-            // to adjust margins or backgrounds here if you had separate layouts.
         }
     }
 }

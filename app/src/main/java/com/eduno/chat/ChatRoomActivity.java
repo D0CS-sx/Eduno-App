@@ -8,6 +8,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog; // NEW: Import for confirmation dialog
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -23,7 +24,8 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChatRoomActivity extends AppCompatActivity {
+// MODIFIED: Implement the OnMessageActionListener interface
+public class ChatRoomActivity extends AppCompatActivity implements MessageAdapter.OnMessageActionListener {
 
     private static final String TAG = "ChatRoomActivity";
 
@@ -42,6 +44,8 @@ public class ChatRoomActivity extends AppCompatActivity {
     private List<com.eduno.chat.Message> messageList;
     private MessageAdapter messageAdapter;
 
+    private String currentUserId; // NEW: Store the current user's ID
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -50,6 +54,16 @@ public class ChatRoomActivity extends AppCompatActivity {
         // 1. Initialize Firebase
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
+
+        // NEW: Get current user ID early
+        FirebaseUser user = auth.getCurrentUser();
+        if (user != null) {
+            currentUserId = user.getUid();
+        } else {
+            Toast.makeText(this, "Authentication failed. Please log in.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         // 2. Retrieve Team Data
         if (!retrieveTeamData()) {
@@ -67,7 +81,10 @@ public class ChatRoomActivity extends AppCompatActivity {
 
         // 4. Setup RecyclerView and Adapter
         messageList = new ArrayList<>();
-        messageAdapter = new MessageAdapter(messageList);
+
+        // MODIFIED: Pass the listener (this) and the currentUserId to the adapter
+        messageAdapter = new MessageAdapter(messageList, this, currentUserId);
+
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
         // This ensures the newest message is at the bottom
         layoutManager.setStackFromEnd(true);
@@ -85,7 +102,7 @@ public class ChatRoomActivity extends AppCompatActivity {
         // 7. Setup Send Button Listener
         buttonSendMessage.setOnClickListener(v -> sendMessage());
 
-        // 8. Setup Notes Button Listener <-- NEW: Hook up the button click
+        // 8. Setup Notes Button Listener <-- Hook up the button click
         buttonViewNotes.setOnClickListener(v -> launchNotesActivity());
     }
 
@@ -116,6 +133,7 @@ public class ChatRoomActivity extends AppCompatActivity {
 
     private void sendMessage() {
         FirebaseUser user = auth.getCurrentUser();
+        // user is already checked in onCreate, but kept here as a safeguard
         if (user == null) {
             Toast.makeText(this, "Authentication required.", Toast.LENGTH_SHORT).show();
             return;
@@ -163,6 +181,10 @@ public class ChatRoomActivity extends AppCompatActivity {
                         for (QueryDocumentSnapshot doc : value) {
                             try {
                                 com.eduno.chat.Message message = doc.toObject(com.eduno.chat.Message.class);
+
+                                // CRITICAL MODIFICATION: Capture the document ID
+                                message.setDocumentId(doc.getId());
+
                                 newMessages.add(message);
                             } catch (Exception e) {
                                 Log.e(TAG, "Error parsing message document: " + doc.getId(), e);
@@ -174,6 +196,63 @@ public class ChatRoomActivity extends AppCompatActivity {
                     messageAdapter.updateMessages(newMessages);
                     // Scroll to the latest message
                     recyclerViewMessages.scrollToPosition(messageAdapter.getItemCount() - 1);
+                });
+    }
+
+    // =================================================================
+    // NEW: Implementation of MessageAdapter.OnMessageActionListener
+    // =================================================================
+
+    /**
+     * Called by the adapter when the user long-presses their own message.
+     * @param message The message object being deleted.
+     */
+    @Override
+    public void onDeleteAction(com.eduno.chat.Message message) {
+        // Safety check, although the adapter should only trigger this for the sender
+        if (!message.getSenderId().equals(currentUserId)) {
+            Toast.makeText(this, "You can only delete your own messages.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (message.getDocumentId() == null || message.getDocumentId().isEmpty()) {
+            Log.e(TAG, "Cannot delete message: Document ID is missing.");
+            Toast.makeText(this, "Error: Message ID missing.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        showDeleteConfirmationDialog(message);
+    }
+
+    /**
+     * Shows a confirmation dialog before deleting the message.
+     */
+    private void showDeleteConfirmationDialog(com.eduno.chat.Message message) {
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Message")
+                .setMessage("Are you sure you want to delete this message? This cannot be undone.")
+                .setPositiveButton("Delete", (dialog, which) -> {
+                    // User confirmed deletion
+                    deleteMessage(message.getDocumentId());
+                })
+                .setNegativeButton("Cancel", null) // Dismisses the dialog
+                .show();
+    }
+
+    /**
+     * Performs the actual deletion from Firestore.
+     * @param documentId The Firestore document ID of the message to delete.
+     */
+    private void deleteMessage(String documentId) {
+        chatMessagesRef.document(documentId).delete()
+                .addOnSuccessListener(aVoid -> {
+                    Log.d(TAG, "Message successfully deleted: " + documentId);
+                    // The snapshot listener handles the list update automatically
+                    Toast.makeText(ChatRoomActivity.this, "Message deleted.", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Error deleting message: " + documentId, e);
+                    Toast.makeText(ChatRoomActivity.this, "Error deleting message.", Toast.LENGTH_SHORT).show();
                 });
     }
 }

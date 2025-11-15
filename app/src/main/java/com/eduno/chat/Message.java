@@ -7,6 +7,9 @@ public class Message {
     private String senderName; // Used for display
     private Long timestamp;
 
+    // NEW FIELD: To store the unique Firestore Document ID for deletion
+    private String documentId;
+
     // 1. Required public no-argument constructor for Firestore
     public Message() {}
 
@@ -30,4 +33,13 @@ public class Message {
 
     public Long getTimestamp() { return timestamp; }
     public void setTimestamp(Long timestamp) { this.timestamp = timestamp; }
+
+    // NEW GETTER AND SETTER for documentId
+    public String getDocumentId() {
+        return documentId;
+    }
+
+    public void setDocumentId(String documentId) {
+        this.documentId = documentId;
+    }
 }
