@@ -282,12 +282,12 @@ public class ChallengeRepository {
         if (!options.isEmpty()) {
             question.setOptions(options);
         } else {
-            // Create default options if none found
+            // Create realistic options if none found
             question.setOptions(Arrays.asList(
-                    "Correct answer",
-                    "Incorrect option 1",
-                    "Incorrect option 2",
-                    "Incorrect option 3"
+                    "The evidence-based approach supported by research",
+                    "A common misunderstanding of the principles",
+                    "An alternative interpretation with limited support",
+                    "A method that works in different contexts"
             ));
         }
 
@@ -306,54 +306,101 @@ public class ChallengeRepository {
         List<Question> questions = new ArrayList<>();
         Random random = new Random();
 
+        // Extract topics from note titles for more context-specific questions
+        List<String> noteTopics = new ArrayList<>();
+        for (Note note : notes) {
+            if (note.getTitle() != null && !note.getTitle().isEmpty()) {
+                noteTopics.add(note.getTitle());
+            }
+        }
+
+        // If no note titles, use generic topics
+        if (noteTopics.isEmpty()) {
+            noteTopics = Arrays.asList(
+                    "the study material", "key concepts", "main principles",
+                    "theoretical frameworks", "practical applications"
+            );
+        }
+
         String[] questionTemplates = {
-                "What is the main concept discussed in the selected notes?",
-                "Which principle is most important based on the study material?",
-                "How would you apply the knowledge from the notes in practice?",
-                "What is a key takeaway from the study material?",
-                "Which statement best describes the content of the notes?",
-                "What would be the most logical conclusion based on the information?",
-                "Which approach aligns with the concepts discussed?",
-                "What is the relationship between the main ideas presented?",
-                "How do the concepts from different notes connect?",
-                "What practical application stems from this knowledge?"
+                "What is the primary concept discussed in %s?",
+                "Which approach aligns with the principles presented in %s?",
+                "How would you apply the knowledge from %s in a real-world scenario?",
+                "What distinguishes the correct understanding of %s from common misconceptions?",
+                "Which statement best summarizes the key findings in %s?",
+                "What would be the most logical conclusion based on %s?",
+                "How do the concepts in %s relate to established theories?",
+                "What practical implications stem from the principles in %s?",
+                "Which methodology is most appropriate for studying %s?",
+                "What evidence supports the main arguments in %s?"
         };
 
-        String correctAnswer = "The correct understanding based on the source material";
-        String[] incorrectOptionTemplates = {
-                "A common misconception about this topic",
-                "An unrelated but plausible concept",
-                "A partially correct but incomplete answer",
-                "An opposite interpretation of the facts",
-                "A simplified version missing key details",
-                "An advanced concept beyond the scope",
-                "A basic understanding with room for depth"
+        // Realistic answer options
+        String[] correctAnswerTemplates = {
+                "The approach supported by empirical evidence and research",
+                "The methodology that follows established best practices",
+                "The interpretation consistent with the theoretical framework",
+                "The principle that explains the observed phenomena",
+                "The concept that integrates all key findings",
+                "The strategy that addresses the core problem effectively",
+                "The understanding that accounts for all variables",
+                "The solution that aligns with the evidence presented"
+        };
+
+        String[] incorrectAnswerTemplates = {
+                "A common misunderstanding of the underlying principles",
+                "An oversimplification that misses key complexities",
+                "An approach that works in theory but fails in practice",
+                "A interpretation that contradicts the available evidence",
+                "A solution that addresses symptoms rather than causes",
+                "A concept that applies to different contexts entirely",
+                "A methodology that has been largely disproven by recent research",
+                "A principle that relies on outdated assumptions",
+                "An interpretation that ignores important variables",
+                "A strategy that creates more problems than it solves"
         };
 
         for (int i = 0; i < questionCount; i++) {
             Question question = new Question();
 
-            // Select random question template
-            String questionText = questionTemplates[random.nextInt(questionTemplates.length)];
+            // Select random topic and question template
+            String topic = noteTopics.get(random.nextInt(noteTopics.size()));
+            String template = questionTemplates[random.nextInt(questionTemplates.length)];
+            String questionText = String.format(template, topic);
             question.setQuestionText(questionText);
 
-            // Create options
-            List<String> incorrectOptions = new ArrayList<>(Arrays.asList(incorrectOptionTemplates));
-            Collections.shuffle(incorrectOptions);
-
+            // Create realistic options
             List<String> options = new ArrayList<>();
+
+            // Add correct answer
+            String correctAnswer = correctAnswerTemplates[random.nextInt(correctAnswerTemplates.length)];
             options.add(correctAnswer);
-            options.addAll(incorrectOptions.subList(0, 3)); // Add 3 incorrect options
 
-            Collections.shuffle(options); // Shuffle all 4 options
+            // Add 3 incorrect answers (distractors)
+            List<String> incorrectOptions = new ArrayList<>(Arrays.asList(incorrectAnswerTemplates));
+            Collections.shuffle(incorrectOptions);
+            for (int j = 0; j < 3; j++) {
+                options.add(incorrectOptions.get(j));
+            }
 
+            // Shuffle all options
+            Collections.shuffle(options);
             question.setOptions(options);
 
-            // Set correct answer index
-            question.setCorrectAnswerIndex(options.indexOf(correctAnswer));
+            // Find and set correct answer index
+            int correctIndex = options.indexOf(correctAnswer);
+            question.setCorrectAnswerIndex(correctIndex);
 
-            // Set explanation
-            question.setExplanation("This question tests your understanding of the concepts from your selected notes.");
+            // Set realistic explanation
+            String[] explanationTemplates = {
+                    "This answer aligns with the evidence and principles discussed in the source material.",
+                    "The correct approach follows established methodologies and accounts for all relevant factors.",
+                    "This interpretation is supported by the theoretical framework and empirical findings.",
+                    "The solution addresses the core issues while considering practical constraints.",
+                    "This understanding integrates multiple perspectives and evidence sources."
+            };
+            String explanation = explanationTemplates[random.nextInt(explanationTemplates.length)];
+            question.setExplanation(explanation);
 
             questions.add(question);
         }
