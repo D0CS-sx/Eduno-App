@@ -47,6 +47,69 @@ public class AIService {
         }
     }
 
+    public String generateChallengeContent(List<String> selectedNotes, int questionCount) {
+        String prompt = buildChallengePrompt(selectedNotes, questionCount);
+
+        try {
+            JSONObject json = new JSONObject();
+            json.put("prompt", prompt);
+
+            RequestBody body = RequestBody.create(json.toString(), JSON);
+            Request request = new Request.Builder()
+                    .url(BACKEND_URL)
+                    .post(body)
+                    .build();
+
+            try (Response response = client.newCall(request).execute()) {
+                if (response.isSuccessful() && response.body() != null) {
+                    String result = response.body().string();
+                    return formatChallengeResponse(result);
+                } else {
+                    return "Error: " + response.code() + " - " + response.message();
+                }
+            }
+        } catch (IOException e) {
+            Log.e("AIService", "Network error", e);
+            return "⚠️ Network error while contacting backend.";
+        } catch (Exception e) {
+            Log.e("AIService", "Unexpected error", e);
+            return "⚠️ Unexpected error: " + e.getMessage();
+        }
+    }
+
+    private String buildChallengePrompt(List<String> selectedNotes, int questionCount) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("You are an educational challenge creator.\n");
+        sb.append("Generate a multiple-choice quiz based on the following notes:\n\n");
+        for (String note : selectedNotes) {
+            sb.append("• ").append(note).append("\n");
+        }
+
+        sb.append("\n--- QUIZ REQUIREMENTS ---\n");
+        sb.append("- Generate exactly ").append(questionCount).append(" multiple-choice questions.\n");
+        sb.append("- Each question must have exactly 4 options (A, B, C, D).\n");
+        sb.append("- Indicate the correct answer for each question using the format 'Answer: [letter]'.\n");
+        sb.append("- Do not include any extra text or explanations outside of the questions.\n");
+        sb.append("- Ensure the response contains only the questions and answers, following the format strictly.\n");
+        sb.append("\nExample Format:\n");
+        sb.append("1. What is the capital of France?\n");
+        sb.append("A) Berlin\n");
+        sb.append("B) Madrid\n");
+        sb.append("C) Paris\n");
+        sb.append("D) Rome\n");
+        sb.append("Answer: C\n\n");
+        sb.append("2. Which planet is known as the Red Planet?\n");
+        sb.append("A) Venus\n");
+        sb.append("B) Mars\n");
+        sb.append("C) Jupiter\n");
+        sb.append("D) Saturn\n");
+        sb.append("Answer: B\n");
+        sb.append("\nNow, generate the final quiz.\n");
+
+        return sb.toString();
+    }
+
+
     private String buildPrompt(List<String> selectedNotes, int totalMarks) {
         StringBuilder sb = new StringBuilder();
         sb.append("You are an educational test creator.\n");
@@ -73,6 +136,30 @@ public class AIService {
 
         return sb.toString();
     }
+
+    private String formatChallengeResponse(String response) {
+        try {
+            JSONObject jsonObject = new JSONObject(response);
+            if (jsonObject.has("reply")) {
+                return jsonObject.getString("reply").trim();
+            }
+            if (jsonObject.has("choices")) {
+                JSONArray choices = jsonObject.getJSONArray("choices");
+                if (choices.length() > 0) {
+                    JSONObject choice = choices.getJSONObject(0);
+                    if (choice.has("message")) {
+                        return choice.getJSONObject("message").optString("content", "").trim();
+                    } else if (choice.has("text")) {
+                        return choice.optString("text", "").trim();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e("AIService", "Error parsing challenge response JSON", e);
+        }
+        return response.trim();
+    }
+
 
     private String formatResponse(String response) {
         try {
@@ -141,7 +228,3 @@ public class AIService {
         return cleaned;
     }
 }
-
-
-
-

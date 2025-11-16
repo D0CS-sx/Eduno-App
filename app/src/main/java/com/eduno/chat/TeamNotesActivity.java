@@ -1,6 +1,6 @@
 package com.eduno.chat;
 
-import android.content.Intent; // You need to add this import
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.eduno.R;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -31,7 +32,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-// 1. IMPLEMENT THE LISTENER INTERFACE
 public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.OnNoteClickListener {
 
     private static final String TAG = "TeamNotesActivity";
@@ -44,7 +44,7 @@ public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.
 
     private RecyclerView recyclerViewNotes;
     private FloatingActionButton fabAddNote;
-    private TextView textViewTitle;
+    private MaterialToolbar toolbar;
 
     private List<Note> noteList;
     private NoteAdapter noteAdapter;
@@ -54,7 +54,6 @@ public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_team_notes);
 
-        // 1. Retrieve Team Data
         Intent intent = getIntent();
         teamId = intent.getStringExtra("TEAM_ID");
         teamName = intent.getStringExtra("TEAM_NAME");
@@ -65,37 +64,34 @@ public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.
             return;
         }
 
-        // 2. Initialize Firebase and UI
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
 
-        textViewTitle = findViewById(R.id.text_view_notes_title);
+        toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
         recyclerViewNotes = findViewById(R.id.recycler_view_notes);
         fabAddNote = findViewById(R.id.fab_add_note);
 
-        textViewTitle.setText(teamName + " Notes");
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(teamName + " Notes");
+        }
 
-        // 3. Setup Firestore Reference
         notesCollectionRef = db.collection("teams")
                 .document(teamId)
                 .collection("notes");
 
-        // 4. Setup RecyclerView and Adapter
         noteList = new ArrayList<>();
-        // 2. PASS 'this' as the OnNoteClickListener
         noteAdapter = new NoteAdapter(noteList, this);
         recyclerViewNotes.setLayoutManager(new LinearLayoutManager(this));
         recyclerViewNotes.setAdapter(noteAdapter);
 
-        // 5. Load and Listen for Notes
         loadSharedNotes();
 
-        // 6. Setup FAB Listener
         fabAddNote.setOnClickListener(v -> showCreateNoteDialog());
     }
 
     private void loadSharedNotes() {
-        // Order by timestamp, descending (newest note at the top)
         notesCollectionRef.orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((value, error) -> {
                     if (error != null) {
@@ -103,7 +99,7 @@ public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.
                         return;
                     }
 
-                    List<Note> newNotes = new ArrayList<>(); // Use a local list to hold new data
+                    List<Note> newNotes = new ArrayList<>();
                     if (value != null) {
                         for (QueryDocumentSnapshot doc : value) {
                             try {
@@ -114,7 +110,6 @@ public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.
                             }
                         }
                     }
-                    // Update the adapter's list
                     noteAdapter.updateNotes(newNotes);
                 });
     }
@@ -126,7 +121,6 @@ public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.
             return;
         }
 
-        // Inflate the custom layout for the dialog (You need to create dialog_create_note.xml)
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_create_note, null);
 
         EditText editTitle = dialogView.findViewById(R.id.edit_note_title);
@@ -158,7 +152,6 @@ public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.
     }
 
     private void saveNewNote(String title, String content, @NonNull FirebaseUser user) {
-        // Placeholder Name: Replace with actual user name logic if available
         String authorName = user.isAnonymous() ? "Anon-" + user.getUid().substring(0, 4) : "User " + user.getUid().substring(0, 4);
 
         Note newNote = new Note(
@@ -180,21 +173,18 @@ public class TeamNotesActivity extends AppCompatActivity implements NoteAdapter.
                 });
     }
 
-    // 3. IMPLEMENT THE CLICK HANDLER METHOD
     @Override
     public void onNoteClick(Note note) {
         showNoteContentDialog(note);
     }
 
     private void showNoteContentDialog(Note note) {
-        // NOTE: You must create dialog_view_note.xml for this to work
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_view_note, null);
 
         TextView titleView = dialogView.findViewById(R.id.dialog_note_title);
         TextView contentView = dialogView.findViewById(R.id.dialog_note_content);
         TextView authorView = dialogView.findViewById(R.id.dialog_note_author);
 
-        // Format timestamp
         String formattedTime = "";
         if (note.getTimestamp() != null) {
             SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd, yyyy | hh:mm a", Locale.getDefault());

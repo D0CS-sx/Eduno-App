@@ -48,7 +48,7 @@
     <string name="test_generator">Test Generator</string>
     <string name="test_generator_desc">Generate questions</string>
     <string name="recent_activity">Recent Activity</string>
-    <string name="sample_notification_text">New challenge available: \'Math Mastery\'</string>
+    <string name="sample_notification_text">New challenge available:</string>
     <string name="sample_notification_time">5 min ago</string>
     <string name="view_all_notifications">View All Notifications</string>
 
@@ -93,4 +93,49 @@
         <item>100</item>
     </string-array>
 
+    <!-- Test Generator -->
+    <string name="ai_test_generator_title">AI Test Generator</string>
+    <string name="select_total_marks">Select total marks:</string>
+    <string name="select_notes_topics">Select notes/topics:</string>
+    <string name="generate_test_button">Generate Test</string>
+
+    <!-- SoloChallengesFragment -->
+    <string name="error_loading_notes">Error loading notes</string>
+    <string name="error_loading_notes_button">Error Loading Notes</string>
+    <string name="no_notes_found">No notes found</string>
+    <string name="upload_notes_first">Upload Notes First</string>
+    <string name="create_new_challenge">Create New Challenge</string>
+    <string name="default_question_count">10</string>
+    <string name="no_notes_available">No notes available</string>
+    <string name="select_notes_to_use">Select notes to use:</string>
+    <string name="select_all_notes">Select All Notes</string>
+    <string name="please_enter_challenge_title">Please enter a challenge title</string>
+    <string name="please_enter_challenge_description">Please enter a challenge description</string>
+    <string name="please_enter_number_of_questions">Please enter the number of questions</string>
+    <string name="please_enter_between_1_and_20_questions">Please enter between 1-20 questions</string>
+    <string name="please_enter_valid_number_for_questions">Please enter a valid number for questions</string>
+    <string name="please_select_at_least_one_note">Please select at least one note</string>
+    <string name="no_questions_available">No questions available</string>
+    <string name="upload_notes_first_toast">Upload notes first</string>
+    <string name="generating_with_ai">Generating with AI…</string>
+    <string name="ai_challenge_created">AI Challenge created with %d questions</string>
+    <string name="ai_generation_failed">AI Generation failed: %s</string>
+    <string name="found_notes">Found %d notes</string>
+    <string name="more_notes">• and %d more…</string>
+    <string name="notes_summary">• %s\n</string>
+    <string name="no_challenges_available">No challenges available</string>
+    <string name="create_account">Create Account</string>
+    <string name="username">Username</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="shared_notes">Shared Notes</string>
+    <string name="add_new_note">Add New Note</string>
+    <string name="group_challenges">Group Challenges</string>
+    <string name="group_challenge_subtitle">Compete with friends and track your progress</string>
+    <string name="create_group_challenge">Create Group Challenge</string>
+    <string name="no_group_challenges">No group challenges available. Create one or get invited!</string>
+    <string name="solo_challenges">Solo Challenges</string>
+    <string name="solo_challenge_subtitle">Practice at your own pace with custom challenges</string>
+    <string name="no_solo_challenges">No solo challenges available. Create one to get started!</string>
 </resources>

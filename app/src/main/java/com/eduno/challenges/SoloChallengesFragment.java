@@ -1,6 +1,7 @@
 package com.eduno.challenges;
 
 import android.os.Bundle;
+import android.text.Editable;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +9,7 @@ import android.view.ViewGroup;
 import android.widget.*;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -62,8 +64,8 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
 
     @Override
     public void onStateChanged(ChallengeViewState state) {
-        if (getActivity() != null) {
-            getActivity().runOnUiThread(() -> updateUI(state));
+        if (isAdded()) {
+            requireActivity().runOnUiThread(() -> updateUI(state));
         }
     }
 
@@ -80,20 +82,18 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
             viewModel.loadUserNotes(new ChallengeViewModel.NotesCallback() {
                 @Override
                 public void onNotesLoaded(List<Note> notes) {
-                    if (getActivity() != null) {
-                        getActivity().runOnUiThread(() -> {
-                            updateNotesInfo(notes);
-                        });
+                    if (isAdded()) {
+                        requireActivity().runOnUiThread(() -> updateNotesInfo(notes));
                     }
                 }
 
                 @Override
                 public void onError(String error) {
-                    if (getActivity() != null) {
-                        getActivity().runOnUiThread(() -> {
-                            notesInfoText.setText("Error loading notes");
+                    if (isAdded()) {
+                        requireActivity().runOnUiThread(() -> {
+                            notesInfoText.setText(R.string.error_loading_notes);
                             createSoloChallengeBtn.setEnabled(false);
-                            createSoloChallengeBtn.setText("Error Loading Notes");
+                            createSoloChallengeBtn.setText(R.string.error_loading_notes_button);
                         });
                     }
                 }
@@ -103,20 +103,20 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
 
     private void updateNotesInfo(List<Note> notes) {
         if (notes.isEmpty()) {
-            notesInfoText.setText("No notes found");
+            notesInfoText.setText(R.string.no_notes_found);
             createSoloChallengeBtn.setEnabled(false);
-            createSoloChallengeBtn.setText("Upload Notes First");
+            createSoloChallengeBtn.setText(R.string.upload_notes_first);
         } else {
-            String infoText = "Found " + notes.size() + " notes\n";
+            StringBuilder infoText = new StringBuilder(getString(R.string.found_notes, notes.size()));
             for (int i = 0; i < Math.min(notes.size(), 3); i++) {
-                infoText += "• " + notes.get(i).getTitle() + "\n";
+                infoText.append(getString(R.string.notes_summary, notes.get(i).getTitle()));
             }
             if (notes.size() > 3) {
-                infoText += "• and " + (notes.size() - 3) + " more...";
+                infoText.append(getString(R.string.more_notes, notes.size() - 3));
             }
-            notesInfoText.setText(infoText);
+            notesInfoText.setText(infoText.toString());
             createSoloChallengeBtn.setEnabled(true);
-            createSoloChallengeBtn.setText("Create New Challenge");
+            createSoloChallengeBtn.setText(R.string.create_new_challenge);
         }
     }
 
@@ -135,7 +135,7 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
                         .addToBackStack(null)
                         .commit();
             } else {
-                showToast("No questions available");
+                showToast(getString(R.string.no_questions_available));
             }
         });
     }
@@ -145,14 +145,14 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
             if (viewModel != null && viewModel.hasUserNotes()) {
                 showCreateSoloChallengeDialog();
             } else {
-                showToast("Upload notes first");
+                showToast(getString(R.string.upload_notes_first_toast));
             }
         });
     }
 
     private void showCreateSoloChallengeDialog() {
         MaterialAlertDialogBuilder dialogBuilder = new MaterialAlertDialogBuilder(requireContext());
-        dialogBuilder.setTitle("Create Challenge");
+        dialogBuilder.setTitle(R.string.create_new_challenge);
 
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_create_solo_challenge, null);
         dialogBuilder.setView(dialogView);
@@ -165,14 +165,15 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
         TextView notesSummary = dialogView.findViewById(R.id.notesSummary);
         TextView validationMessage = dialogView.findViewById(R.id.validationMessage);
 
-        if (questionCountInput.getText().toString().isEmpty()) {
-            questionCountInput.setText("10");
+        Editable text = questionCountInput.getText();
+        if (text == null || text.toString().isEmpty()) {
+            questionCountInput.setText(R.string.default_question_count);
         }
 
         setupDifficultySpinner(difficultySpinner);
         loadUserNotesForSelection(notesSelectionLayout, notesSummary);
 
-        dialogBuilder.setPositiveButton("Generate", (dialog, which) -> {
+        dialogBuilder.setPositiveButton(R.string.generate_test_button, (dialog, which) -> {
             String title = titleInput.getText() != null ? titleInput.getText().toString().trim() : "";
             String description = descriptionInput.getText() != null ? descriptionInput.getText().toString().trim() : "";
             String difficulty = difficultySpinner.getSelectedItem().toString();
@@ -186,40 +187,40 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
             }
         });
 
-        dialogBuilder.setNegativeButton("Cancel", null);
+        dialogBuilder.setNegativeButton(android.R.string.cancel, null);
         dialogBuilder.show();
     }
 
     private boolean validateChallengeInputs(String title, String description, String questionCountStr,
                                             List<String> selectedNoteTitles, TextView validationMessage) {
         if (title.isEmpty()) {
-            showValidationError(validationMessage, "Please enter a challenge title");
+            showValidationError(validationMessage, getString(R.string.please_enter_challenge_title));
             return false;
         }
 
         if (description.isEmpty()) {
-            showValidationError(validationMessage, "Please enter a challenge description");
+            showValidationError(validationMessage, getString(R.string.please_enter_challenge_description));
             return false;
         }
 
         if (questionCountStr.isEmpty()) {
-            showValidationError(validationMessage, "Please enter the number of questions");
+            showValidationError(validationMessage, getString(R.string.please_enter_number_of_questions));
             return false;
         }
 
         try {
             int questionCount = Integer.parseInt(questionCountStr);
             if (questionCount < 1 || questionCount > 20) {
-                showValidationError(validationMessage, "Please enter between 1-20 questions");
+                showValidationError(validationMessage, getString(R.string.please_enter_between_1_and_20_questions));
                 return false;
             }
         } catch (NumberFormatException e) {
-            showValidationError(validationMessage, "Please enter a valid number for questions");
+            showValidationError(validationMessage, getString(R.string.please_enter_valid_number_for_questions));
             return false;
         }
 
         if (selectedNoteTitles.isEmpty()) {
-            showValidationError(validationMessage, "Please select at least one note");
+            showValidationError(validationMessage, getString(R.string.please_select_at_least_one_note));
             return false;
         }
 
@@ -252,19 +253,17 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
             viewModel.loadUserNotes(new ChallengeViewModel.NotesCallback() {
                 @Override
                 public void onNotesLoaded(List<Note> notes) {
-                    if (getActivity() != null) {
-                        getActivity().runOnUiThread(() -> {
-                            populateNotesSelection(notesLayout, notesSummary, notes);
-                        });
+                    if (isAdded()) {
+                        requireActivity().runOnUiThread(() -> populateNotesSelection(notesLayout, notesSummary, notes));
                     }
                 }
 
                 @Override
                 public void onError(String error) {
-                    if (getActivity() != null) {
-                        getActivity().runOnUiThread(() -> {
+                    if (isAdded()) {
+                        requireActivity().runOnUiThread(() -> {
                             if (notesSummary != null) {
-                                notesSummary.setText("Error loading notes");
+                                notesSummary.setText(R.string.error_loading_notes);
                             }
                         });
                     }
@@ -278,25 +277,25 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
 
         if (notes.isEmpty()) {
             TextView noNotesText = new TextView(getContext());
-            noNotesText.setText("No notes available");
-            noNotesText.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
+            noNotesText.setText(R.string.no_notes_available);
+            noNotesText.setTextColor(ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark));
             noNotesText.setPadding(0, 16, 0, 16);
             notesLayout.addView(noNotesText);
             if (notesSummary != null) {
-                notesSummary.setText("No notes available");
+                notesSummary.setText(R.string.no_notes_available);
             }
             return;
         }
 
         if (notesSummary != null) {
-            notesSummary.setText("Select notes to use:");
+            notesSummary.setText(R.string.select_notes_to_use);
         }
 
         CheckBox selectAll = new CheckBox(getContext());
-        selectAll.setText("Select All Notes");
+        selectAll.setText(R.string.select_all_notes);
         selectAll.setPadding(0, 8, 0, 16);
         selectAll.setTextSize(16);
-        selectAll.setTextColor(getResources().getColor(android.R.color.holo_blue_dark));
+        selectAll.setTextColor(ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark));
         selectAll.setChecked(true);
         selectAll.setOnCheckedChangeListener((buttonView, isChecked) -> {
             for (int i = 0; i < notesLayout.getChildCount(); i++) {
@@ -313,7 +312,7 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 1
         ));
-        divider.setBackgroundColor(getResources().getColor(android.R.color.darker_gray));
+        divider.setBackgroundColor(ContextCompat.getColor(requireContext(), android.R.color.darker_gray));
         notesLayout.addView(divider);
 
         for (Note note : notes) {
@@ -338,7 +337,7 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
             View child = notesLayout.getChildAt(i);
             if (child instanceof CheckBox) {
                 CheckBox checkBox = (CheckBox) child;
-                if (!checkBox.getText().toString().equals("Select All Notes") &&
+                if (!getString(R.string.select_all_notes).equals(checkBox.getText().toString()) &&
                         checkBox.isChecked()) {
                     selectedTitles.add(checkBox.getText().toString());
                 }
@@ -355,11 +354,11 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
         try {
             questionCount = Integer.parseInt(questionCountStr);
         } catch (NumberFormatException e) {
-            showToast("Please enter a valid number");
+            showToast(getString(R.string.please_enter_valid_number_for_questions));
             return;
         }
 
-        showGeneratingState(true, "Generating with AI...");
+        showGeneratingState(true, getString(R.string.generating_with_ai));
 
         // Use the unified AI generation method
         viewModel.generateChallengeWithAI(title, description, difficulty, questionCount,
@@ -367,7 +366,7 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
                     @Override
                     public void onChallengeGenerated(Challenge challenge) {
                         showGeneratingState(false, "");
-                        showToast("AI Challenge created with " + challenge.getQuestions().size() + " questions");
+                        showToast(getString(R.string.ai_challenge_created, challenge.getQuestions().size()));
                         updateUI(viewModel.getCurrentState());
                         if (soloChallengesRecyclerView != null) {
                             soloChallengesRecyclerView.smoothScrollToPosition(0);
@@ -383,21 +382,21 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
                     @Override
                     public void onGenerationError(String error) {
                         showGeneratingState(false, "");
-                        showToast("AI Generation failed: " + error);
+                        showToast(getString(R.string.ai_generation_failed, error));
                     }
                 });
     }
 
     private void showGeneratingState(boolean generating, String message) {
-        if (getActivity() != null) {
-            getActivity().runOnUiThread(() -> {
+        if (isAdded()) {
+            requireActivity().runOnUiThread(() -> {
                 if (generating) {
                     createSoloChallengeBtn.setEnabled(false);
                     createSoloChallengeBtn.setText(message);
                     loadingProgress.setVisibility(View.VISIBLE);
                 } else {
                     createSoloChallengeBtn.setEnabled(true);
-                    createSoloChallengeBtn.setText("Create New Challenge");
+                    createSoloChallengeBtn.setText(R.string.create_new_challenge);
                     loadingProgress.setVisibility(View.GONE);
                 }
             });
@@ -414,7 +413,7 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
 
             if (challenges == null || challenges.isEmpty()) {
                 emptyStateText.setVisibility(View.VISIBLE);
-                emptyStateText.setText("No challenges available");
+                emptyStateText.setText(R.string.no_challenges_available);
             } else {
                 emptyStateText.setVisibility(View.GONE);
             }
@@ -423,7 +422,7 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
             createSoloChallengeBtn.setEnabled(!state.isLoading() && viewModel.hasUserNotes());
 
             if (!state.isLoading()) {
-                createSoloChallengeBtn.setText("Create New Challenge");
+                createSoloChallengeBtn.setText(R.string.create_new_challenge);
             }
 
             if (state.getError() != null && !state.getError().isEmpty()) {
@@ -433,7 +432,7 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
     }
 
     private void showToast(String message) {
-        if (getContext() != null) {
+        if (isAdded()) {
             Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
         }
     }

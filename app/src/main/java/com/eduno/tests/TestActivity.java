@@ -13,10 +13,12 @@ import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.ListView;
-import android.widget.Spinner;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -35,9 +37,10 @@ import java.util.concurrent.Executors;
 
 public class TestActivity extends AppCompatActivity {
 
-    private Spinner marksSpinner;
+    private AutoCompleteTextView marksDropdown;
     private ListView notesListView;
     private Button generateTestBtn;
+    private ProgressBar progressBar;
 
     private TestViewModel testViewModel;
     private ArrayAdapter<String> notesAdapter;
@@ -50,9 +53,14 @@ public class TestActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_test);
 
-        marksSpinner = findViewById(R.id.marksSpinner);
+        marksDropdown = findViewById(R.id.marks_dropdown);
         notesListView = findViewById(R.id.notesListView);
         generateTestBtn = findViewById(R.id.generateTestBtn);
+        progressBar = findViewById(R.id.progressBar);
+
+        String[] marksOptions = getResources().getStringArray(R.array.marks_options);
+        ArrayAdapter<String> marksAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, marksOptions);
+        marksDropdown.setAdapter(marksAdapter);
 
         testViewModel = new TestViewModel(new TestRepository(this));
 
@@ -80,7 +88,7 @@ public class TestActivity extends AppCompatActivity {
             return;
         }
 
-        String marksString = marksSpinner.getSelectedItem().toString();
+        String marksString = marksDropdown.getText().toString();
         int totalMarks;
         try {
             totalMarks = Integer.parseInt(marksString);
@@ -89,11 +97,17 @@ public class TestActivity extends AppCompatActivity {
             return;
         }
 
+        progressBar.setVisibility(View.VISIBLE);
+        generateTestBtn.setEnabled(false);
         Toast.makeText(this, "Generating test, please wait...", Toast.LENGTH_SHORT).show();
+
         executor.execute(() -> {
-            String testContent = testViewModel.generateTest(selectedNotes, totalMarks,"", "");;
+            String testContent = testViewModel.generateTest(selectedNotes, totalMarks, "", "");
 
             runOnUiThread(() -> {
+                progressBar.setVisibility(View.GONE);
+                generateTestBtn.setEnabled(true);
+
                 String[] options = {"Generate PDF", "Generate Word"};
                 new AlertDialog.Builder(this)
                         .setTitle("Choose export format")
