@@ -144,8 +144,12 @@ public class ChatRoomActivity extends AppCompatActivity implements MessageAdapte
             return; // Do nothing if the message is empty
         }
 
-        // Use the ID and a placeholder name (you can fetch a display name later)
-        String senderName = user.isAnonymous() ? "Anon-" + user.getUid().substring(0, 4) : "User";
+        String senderName;
+        if (user.isAnonymous()) {
+            senderName = "Anonymous";
+        } else {
+            senderName = user.getEmail(); // Use email as the sender's name
+        }
 
         // Create the message object
         com.eduno.chat.Message newMessage = new com.eduno.chat.Message(

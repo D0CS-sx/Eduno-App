@@ -4,51 +4,66 @@ service cloud.firestore {
 
     // Users Collection
     match /users/{uid} {
-      // A user can create their own profile, and read/update it.
       allow read, update: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null;
 
-      // A user can manage their own list of chats.
       match /my_chats/{chatId} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
     }
 
-    // Notes Collection
+    // Teams Collection
+    match /teams/{teamId} {
+      
+      // Team document permissions remain restricted to members
+      allow create: if request.auth != null
+                    && request.resource.data.creatorId == request.auth.uid
+                    && request.resource.data.members.hasAny([request.auth.uid]);  
+      allow read, update, delete: if request.auth != null 
+                                  && resource.data.members.hasAny([request.auth.uid]);
+
+      // DEMO MODE: Chat messages are open to any logged-in user
+      match /chats/{messageId} {
+        allow read, write: if request.auth != null;
+      }
+
+      // Nested Rule for Notes
+      match /notes/{noteId} {
+        allow read: if request.auth != null
+                    && get(/databases/$(database)/documents/teams/$(teamId)).data.members.hasAny([request.auth.uid]);
+        allow create: if request.auth != null
+                      && request.resource.data.authorId == request.auth.uid
+                      && get(/databases/$(database)/documents/teams/$(teamId)).data.members.hasAny([request.auth.uid]);
+        allow update, delete: if request.auth != null
+                              && resource.data.authorId == request.auth.uid;
+      }
+    }
+    
+    // Legacy Notes Collection
     match /notes/{noteId} {
-      // Users can create notes, and the owneruid must be their own.
       allow create: if request.auth != null && request.resource.data.owneruid == request.auth.uid;
-      // Only the owner can read, update, or delete their own notes.
       allow read, update, delete: if request.auth != null && resource.data.owneruid == request.auth.uid;
     }
 
-    // Group Chats Collection
+    // Legacy Group Chats Collection
     match /group_chats/{groupId} {
-      // Users can read/write to a group chat only if they are a member.
       allow read, write: if request.auth != null && request.auth.uid in resource.data.members;
 
-      // Messages subcollection within a group chat
       match /messages/{messageId} {
-        // Allow reading messages if the user is a member of the group.
         allow read: if request.auth != null && get(/databases/$(database)/documents/group_chats/$(groupId)).data.members.hasAny([request.auth.uid]);
-        // Allow writing a message if the user is a member and the senderID is correct.
         allow create: if request.auth != null && get(/databases/$(database)/documents/group_chats/$(groupId)).data.members.hasAny([request.auth.uid])
                       && request.resource.data.senderID == request.auth.uid;
       }
     }
 
-    // 1-on-1 Chat Rooms
+    // Legacy 1-on-1 Chat Rooms
     match /chat_rooms/{chatId} {
-      // A user can access a chat room if their UID is in the chatId.
-      // This assumes the chatId is formatted like 'uid1_uid2'.
       allow read, write: if request.auth != null && request.auth.uid in chatId.split('_');
 
-      // Messages subcollection within a chat room
       match /messages/{messageId} {
-        // Allow read/create if the user is part of the chat room.
         allow read: if request.auth != null && request.auth.uid in chatId.split('_');
         allow create: if request.auth != null && request.auth.uid in chatId.split('_')
-                        && request.resource.data.senderID == request.auth.uid;
+                      && request.resource.data.senderID == request.auth.uid;
       }
     }
   }

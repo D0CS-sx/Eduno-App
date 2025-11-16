@@ -38,6 +38,10 @@ public class HomeViewModel extends ViewModel implements ChallengeRepository.Stat
         return studyStreak;
     }
 
+    public void setStudyStreak(int streak) {
+        studyStreak.setValue(streak);
+    }
+
     public LiveData<Integer> getNotesUploaded() {
         return notesUploaded;
     }
@@ -57,7 +61,6 @@ public class HomeViewModel extends ViewModel implements ChallengeRepository.Stat
     @Override
     public void onStateUpdate(ChallengeViewState newState) {
         dailyChallengeStreak.postValue(newState.getUserStreak());
-        studyStreak.postValue(newState.getUserStreak());
         notesRepository.getNotes(notes -> {
             updateRecentActivities(newState, notes);
         });

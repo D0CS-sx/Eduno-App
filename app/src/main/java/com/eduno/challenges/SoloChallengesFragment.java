@@ -291,11 +291,10 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
             notesSummary.setText(R.string.select_notes_to_use);
         }
 
-        CheckBox selectAll = new CheckBox(getContext());
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+
+        CheckBox selectAll = (CheckBox) inflater.inflate(R.layout.custom_list_item_multiple_choice, notesLayout, false);
         selectAll.setText(R.string.select_all_notes);
-        selectAll.setPadding(0, 8, 0, 16);
-        selectAll.setTextSize(16);
-        selectAll.setTextColor(ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark));
         selectAll.setChecked(true);
         selectAll.setOnCheckedChangeListener((buttonView, isChecked) -> {
             for (int i = 0; i < notesLayout.getChildCount(); i++) {
@@ -316,11 +315,9 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
         notesLayout.addView(divider);
 
         for (Note note : notes) {
-            CheckBox checkBox = new CheckBox(getContext());
+            CheckBox checkBox = (CheckBox) inflater.inflate(R.layout.custom_list_item_multiple_choice, notesLayout, false);
             checkBox.setText(note.getTitle());
             checkBox.setTag(note.getTitle());
-            checkBox.setPadding(0, 12, 0, 12);
-            checkBox.setTextSize(14);
             checkBox.setChecked(true);
             notesLayout.addView(checkBox);
         }
