@@ -30,30 +30,23 @@ import java.util.List;
 public class ChatRoomActivity extends AppCompatActivity implements MessageAdapter.OnMessageActionListener {
 
     private static final String TAG = "ChatRoomActivity";
-    private static final int FILE_SELECT_CODE = 100;
 
     private TextView textViewTitle;
     private RecyclerView recyclerViewMessages;
     private EditText editTextMessage;
     private Button buttonSendMessage;
     private Button buttonViewNotes;
-    private LinearLayout noteUploadSection;
-    private EditText editTextNoteTitle;
-    private Button buttonBrowseFile;
-    private Button buttonSaveNote;
 
     private FirebaseFirestore db;
     private FirebaseAuth auth;
     private String teamId;
     private String teamName;
     private CollectionReference chatMessagesRef;
-    private CollectionReference teamNotesRef;
 
     private List<com.eduno.chat.Message> messageList;
     private MessageAdapter messageAdapter;
 
     private String currentUserId;
-    private Uri selectedFileUri;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,7 +82,6 @@ public class ChatRoomActivity extends AppCompatActivity implements MessageAdapte
         recyclerViewMessages.setAdapter(messageAdapter);
 
         chatMessagesRef = db.collection("teams").document(teamId).collection("chats");
-        teamNotesRef = db.collection("teams").document(teamId).collection("notes");
 
         loadChatMessages();
         setupClickListeners();
@@ -101,17 +93,11 @@ public class ChatRoomActivity extends AppCompatActivity implements MessageAdapte
         editTextMessage = findViewById(R.id.edit_text_message_input);
         buttonSendMessage = findViewById(R.id.button_send_message);
         buttonViewNotes = findViewById(R.id.button_view_notes);
-        noteUploadSection = findViewById(R.id.note_upload_section);
-        editTextNoteTitle = findViewById(R.id.edit_text_note_title);
-        buttonBrowseFile = findViewById(R.id.button_browse_file);
-        buttonSaveNote = findViewById(R.id.button_save_note);
     }
 
     private void setupClickListeners() {
         buttonSendMessage.setOnClickListener(v -> sendMessage());
-        buttonViewNotes.setOnClickListener(v -> noteUploadSection.setVisibility(noteUploadSection.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
-        buttonBrowseFile.setOnClickListener(v -> openFileSelector());
-        buttonSaveNote.setOnClickListener(v -> saveNote());
+        buttonViewNotes.setOnClickListener(v -> launchNotesActivity());
     }
 
     private boolean retrieveTeamData() {
@@ -127,45 +113,11 @@ public class ChatRoomActivity extends AppCompatActivity implements MessageAdapte
         return true;
     }
 
-    private void openFileSelector() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("*/*");
-        startActivityForResult(intent, FILE_SELECT_CODE);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == FILE_SELECT_CODE && resultCode == RESULT_OK && data != null) {
-            selectedFileUri = data.getData();
-            Toast.makeText(this, "File selected: " + selectedFileUri.getPath(), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void saveNote() {
-        String noteTitle = editTextNoteTitle.getText().toString().trim();
-        if (noteTitle.isEmpty() || selectedFileUri == null) {
-            Toast.makeText(this, "Please enter a title and select a file.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        FirebaseUser user = auth.getCurrentUser();
-        if (user == null) {
-            Toast.makeText(this, "Authentication required.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String authorName = user.getEmail() != null ? user.getEmail() : "Anonymous";
-        Note note = new Note(noteTitle, "", user.getUid(), authorName, System.currentTimeMillis());
-
-        teamNotesRef.add(note)
-                .addOnSuccessListener(documentReference -> {
-                    Toast.makeText(this, "Note saved successfully!", Toast.LENGTH_SHORT).show();
-                    noteUploadSection.setVisibility(View.GONE);
-                    editTextNoteTitle.setText("");
-                    selectedFileUri = null;
-                })
-                .addOnFailureListener(e -> Toast.makeText(this, "Failed to save note: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+    private void launchNotesActivity() {
+        Intent intent = new Intent(this, TeamNotesActivity.class);
+        intent.putExtra("TEAM_ID", teamId);
+        intent.putExtra("TEAM_NAME", teamName);
+        startActivity(intent);
     }
 
     private void sendMessage() {

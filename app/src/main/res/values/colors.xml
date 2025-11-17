@@ -41,4 +41,9 @@
     <color name="icon_tint_darkblue">#1976D2</color> <!-- Blue 700 -->
     <color name="icon_tint_lightblue">#90CAF9</color> <!-- Blue 200 -->
 
+    <!-- Leaderboard Colors -->
+    <color name="gold">#FFD700</color>
+    <color name="silver">#C0C0C0</color>
+    <color name="bronze">#CD7F32</color>
+
 </resources>

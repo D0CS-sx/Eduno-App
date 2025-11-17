@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/group_leaderboard">
+        <item
+            android:id="@+id/nav_leaderboard"
+            android:title="Leaderboard" />
+    </group>
     <group android:id="@+id/group_invites">
         <item
             android:id="@+id/nav_new_member_invite"

@@ -32,9 +32,9 @@
     <string name="daily_challenge_streak">Daily Challenge Streak</string>
     <string name="challenges_completed_value"></string>
     <string name="challenges_completed_trend"></string>
-    <string name="study_streak">Study Streak</string>
-    <string name="study_streak_value"></string>
-    <string name="study_streak_trend"></string>
+    <string name="leaderboard_position">Leaderboard Position</string>
+    <string name="leaderboard_position_value"></string>
+    <string name="leaderboard_position_trend"></string>
     <string name="notes_uploaded">Notes Uploaded</string>
     <string name="notes_uploaded_value"></string>
     <string name="notes_uploaded_trend"></string>
@@ -51,6 +51,10 @@
     <string name="sample_notification_text">New challenge available:</string>
     <string name="sample_notification_time">5 min ago</string>
     <string name="view_all_notifications">View All Notifications</string>
+    <string name="leaderboard">Leaderboard</string>
+    <string name="leaderboard_player_rank_desc">Player rank</string>
+    <string name="leaderboard_player_name_desc">Player name</string>
+    <string name="leaderboard_player_score_desc">Player score</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home_title">Home</string>
@@ -62,7 +66,7 @@
     <!-- Home Page Content Descriptions -->
     <string name="cd_notification_icon">Notifications</string>
     <string name="cd_trophy_icon">Trophy Icon</string>
-    <string name="cd_streak_icon">Trending Up Icon</string>
+    <string name="cd_leaderboard_icon">Leaderboard Icon</string>
     <string name="cd_summaries_icon">Brain Icon</string>
     <string name="cd_collaboration_icon">Collaboration Icon</string>
     <string name="cd_challenges_icon">Challenges Icon</string>

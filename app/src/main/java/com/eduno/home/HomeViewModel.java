@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 public class HomeViewModel extends ViewModel implements ChallengeRepository.StateUpdateCallback {
 
     private final MutableLiveData<Integer> dailyChallengeStreak = new MutableLiveData<>();
-    private final MutableLiveData<Integer> studyStreak = new MutableLiveData<>();
+    private final MutableLiveData<Integer> leaderboardPosition = new MutableLiveData<>();
     private final MutableLiveData<Integer> notesUploaded = new MutableLiveData<>();
     private final NotesRepository notesRepository;
     private final ChallengeRepository challengeRepository;
@@ -34,12 +34,12 @@ public class HomeViewModel extends ViewModel implements ChallengeRepository.Stat
         return dailyChallengeStreak;
     }
 
-    public LiveData<Integer> getStudyStreak() {
-        return studyStreak;
+    public LiveData<Integer> getLeaderboardPosition() {
+        return leaderboardPosition;
     }
 
-    public void setStudyStreak(int streak) {
-        studyStreak.setValue(streak);
+    public void setLeaderboardPosition(int position) {
+        leaderboardPosition.setValue(position);
     }
 
     public LiveData<Integer> getNotesUploaded() {
@@ -56,6 +56,7 @@ public class HomeViewModel extends ViewModel implements ChallengeRepository.Stat
             notesUploaded.postValue(notes.size());
             updateRecentActivities(challengeRepository.getCurrentState(), notes);
         });
+        leaderboardPosition.setValue(1); // Dummy value
     }
 
     @Override

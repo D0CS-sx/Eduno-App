@@ -165,36 +165,36 @@
                             android:padding="@dimen/margin_medium">
 
                             <ImageView
-                                android:id="@+id/streakIcon"
+                                android:id="@+id/leaderboardIcon"
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
-                                android:contentDescription="@string/cd_streak_icon"
+                                android:contentDescription="@string/cd_leaderboard_icon"
                                 android:src="@drawable/ic_trending_up"
                                 app:layout_constraintStart_toStartOf="parent"
                                 app:layout_constraintTop_toTopOf="parent"
                                 app:tint="@color/icon_tint_blue" />
 
                             <TextView
-                                android:id="@+id/streakLabel"
+                                android:id="@+id/leaderboardLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/margin_medium"
-                                android:text="@string/study_streak"
+                                android:text="@string/leaderboard_position"
                                 android:textAppearance="@style/TextAppearance.App.BodyMedium"
-                                app:layout_constraintStart_toEndOf="@+id/streakIcon"
+                                app:layout_constraintStart_toEndOf="@+id/leaderboardIcon"
                                 app:layout_constraintTop_toTopOf="parent" />
 
                             <TextView
-                                android:id="@+id/streakValue"
+                                android:id="@+id/leaderboardValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="@style/TextAppearance.App.TitleMedium"
                                 android:textStyle="bold"
-                                app:layout_constraintStart_toStartOf="@+id/streakLabel"
-                                app:layout_constraintTop_toBottomOf="@+id/streakLabel" />
+                                app:layout_constraintStart_toStartOf="@+id/leaderboardLabel"
+                                app:layout_constraintTop_toBottomOf="@+id/leaderboardLabel" />
 
                             <TextView
-                                android:id="@+id/streakTrend"
+                                android:id="@+id/leaderboardTrend"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="@style/TextAppearance.App.BodySmall"

@@ -76,12 +76,14 @@
             android:id="@+id/generateTestBtn"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/generate_test_button"
-            app:layout_constraintTop_toBottomOf="@+id/test_card"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginTop="16dp"
-            android:contentDescription="@string/generate_test_button"/>
+            android:backgroundTint="@color/icon_tint_darkblue"
+            android:contentDescription="@string/generate_test_button"
+            android:text="@string/generate_test_button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/test_card" />
 
         <ProgressBar
             android:id="@+id/progressBar"

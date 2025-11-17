@@ -7,6 +7,7 @@ public class Note {
     private String authorId;
     private String authorName;
     private Long timestamp;
+    private String fileUrl;
 
     public Note() {} // Required for Firestore
 
@@ -33,4 +34,7 @@ public class Note {
 
     public Long getTimestamp() { return timestamp; }
     public void setTimestamp(Long timestamp) { this.timestamp = timestamp; }
+
+    public String getFileUrl() { return fileUrl; }
+    public void setFileUrl(String fileUrl) { this.fileUrl = fileUrl; }
 }

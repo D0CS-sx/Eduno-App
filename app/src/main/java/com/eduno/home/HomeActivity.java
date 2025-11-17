@@ -23,14 +23,10 @@ import com.eduno.notes.NotesActivity;
 import com.eduno.tests.TestActivity;
 import com.eduno.chat.WelcomeActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -45,19 +41,18 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
 
         drawerLayout = findViewById(R.id.drawer_layout);
-
         homeViewModel = new ViewModelProvider(this).get(HomeViewModel.class);
 
         TextView dailyChallengeStreakValue = findViewById(R.id.dailyChallengeStreakValue);
-        TextView streakValue = findViewById(R.id.streakValue);
+        TextView leaderboardValue = findViewById(R.id.leaderboardValue);
         TextView summariesValue = findViewById(R.id.summariesValue);
 
         homeViewModel.getDailyChallengeStreak().observe(this, streak -> {
             dailyChallengeStreakValue.setText(String.valueOf(streak) + " days");
         });
 
-        homeViewModel.getStudyStreak().observe(this, streak -> {
-            streakValue.setText(String.valueOf(streak));
+        homeViewModel.getLeaderboardPosition().observe(this, position -> {
+            leaderboardValue.setText("#" + String.valueOf(position));
         });
 
         homeViewModel.getNotesUploaded().observe(this, notes -> {
@@ -71,23 +66,21 @@ public class HomeActivity extends AppCompatActivity {
 
         NavigationView navigationView = findViewById(R.id.nav_view);
         updateNavHeader(navigationView);
-        navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                // Handle navigation view item clicks here.
-                int id = item.getItemId();
+        navigationView.setNavigationItemSelectedListener(item -> {
+            int id = item.getItemId();
 
-                if (id == R.id.nav_new_member_invite) {
-                    Toast.makeText(HomeActivity.this, "New member invite clicked", Toast.LENGTH_SHORT).show();
-                } else if (id == R.id.nav_group_challenge_invite) {
-                    Toast.makeText(HomeActivity.this, "Group challenge invite clicked", Toast.LENGTH_SHORT).show();
-                } else if (id == R.id.nav_daily_solo_challenge) {
-                    Toast.makeText(HomeActivity.this, "Daily solo challenge clicked", Toast.LENGTH_SHORT).show();
-                }
-
-                drawerLayout.closeDrawer(GravityCompat.START);
-                return true;
+            if (id == R.id.nav_leaderboard) {
+                new LeaderboardFragment().show(getSupportFragmentManager(), "leaderboard");
+            } else if (id == R.id.nav_new_member_invite) {
+                Toast.makeText(HomeActivity.this, "New member invite clicked", Toast.LENGTH_SHORT).show();
+            } else if (id == R.id.nav_group_challenge_invite) {
+                Toast.makeText(HomeActivity.this, "Group challenge invite clicked", Toast.LENGTH_SHORT).show();
+            } else if (id == R.id.nav_daily_solo_challenge) {
+                Toast.makeText(HomeActivity.this, "Daily solo challenge clicked", Toast.LENGTH_SHORT).show();
             }
+
+            drawerLayout.closeDrawer(GravityCompat.START);
+            return true;
         });
 
         MaterialCardView collaborationCard = findViewById(R.id.collaborationCard);
@@ -95,27 +88,15 @@ public class HomeActivity extends AppCompatActivity {
         MaterialCardView notesCard = findViewById(R.id.notesCard);
         MaterialCardView testsCard = findViewById(R.id.testsCard);
 
-        collaborationCard.setOnClickListener(v -> {
-            startActivity(new Intent(this, WelcomeActivity.class));
-        });
-
-        challengesCard.setOnClickListener(v -> {
-            startActivity(new Intent(this, ChallengeActivity.class));
-        });
-
-        notesCard.setOnClickListener(v -> {
-            startActivity(new Intent(this, NotesActivity.class));
-        });
-
-        testsCard.setOnClickListener(v -> {
-            startActivity(new Intent(this, TestActivity.class));
-        });
+        collaborationCard.setOnClickListener(v -> startActivity(new Intent(this, WelcomeActivity.class)));
+        challengesCard.setOnClickListener(v -> startActivity(new Intent(this, ChallengeActivity.class)));
+        notesCard.setOnClickListener(v -> startActivity(new Intent(this, NotesActivity.class)));
+        testsCard.setOnClickListener(v -> startActivity(new Intent(this, TestActivity.class)));
 
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_home) {
-                // You are already on the Home screen
                 return true;
             } else if (itemId == R.id.nav_chat) {
                 startActivity(new Intent(this, WelcomeActivity.class));
