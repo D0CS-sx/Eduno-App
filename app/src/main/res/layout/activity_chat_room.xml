@@ -27,7 +27,7 @@
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="#333333"
-            android:text="Chat Room" />
+            android.text="Chat Room" />
 
         <Button
             android:id="@+id/button_view_notes"
@@ -43,6 +43,38 @@
             android:textColor="@android:color/white"
             android:textSize="12sp" />
     </RelativeLayout>
+
+    <!-- New Note Upload Section (Hidden by default) -->
+    <LinearLayout
+        android:id="@+id/note_upload_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:background="@android:color/white"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/edit_text_note_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter Note Title" />
+
+        <Button
+            android:id="@+id/button_browse_file"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Browse File" />
+
+        <Button
+            android:id="@+id/button_save_note"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Save Note" />
+
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view_messages"
@@ -83,8 +115,6 @@
             android:text="Send"
             android:textColor="@android:color/white"
             android:backgroundTint="#007ACC"/>
-
-
 
     </LinearLayout>
 </LinearLayout>
