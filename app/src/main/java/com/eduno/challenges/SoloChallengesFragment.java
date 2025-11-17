@@ -294,12 +294,10 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
         LayoutInflater inflater = LayoutInflater.from(getContext());
 
         // Use CheckedTextView as the inflated view is of that type
-        final CheckedTextView selectAll = (CheckedTextView) inflater.inflate(R.layout.custom_list_item_multiple_choice, notesLayout, false);
+        final CheckedTextView selectAll = (CheckedTextView) inflater.inflate(android.R.layout.simple_list_item_multiple_choice, notesLayout, false);
         selectAll.setText(R.string.select_all_notes);
         selectAll.setChecked(true);
         selectAll.setOnClickListener(v -> {
-            // Since CheckedTextView does not have an OnCheckedChangeListener, we handle it with a ClickListener.
-            // We manually toggle the state on click.
             selectAll.toggle();
             boolean isChecked = selectAll.isChecked();
             for (int i = 0; i < notesLayout.getChildCount(); i++) {
@@ -320,36 +318,35 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
         notesLayout.addView(divider);
 
         for (Note note : notes) {
-            CheckedTextView checkBox = (CheckedTextView) inflater.inflate(R.layout.custom_list_item_multiple_choice, notesLayout, false);
+            CheckedTextView checkBox = (CheckedTextView) inflater.inflate(android.R.layout.simple_list_item_multiple_choice, notesLayout, false);
             checkBox.setText(note.getTitle());
-            checkBox.setTag(note.getTitle());
+            checkBox.setTag(note.getTitle()); // Use tag to store the title reliably
             checkBox.setChecked(true);
-            // We need to allow the user to toggle each checkbox individually.
-            checkBox.setOnClickListener(v -> ((CheckedTextView) v).toggle());
+            checkBox.setOnClickListener(v -> {
+                ((CheckedTextView) v).toggle();
+                if (!((CheckedTextView) v).isChecked()) {
+                    selectAll.setChecked(false);
+                }
+            });
             notesLayout.addView(checkBox);
         }
     }
 
     private List<String> getSelectedNoteTitles(LinearLayout notesLayout) {
         List<String> selectedTitles = new ArrayList<>();
-
         if (notesLayout == null) {
             return selectedTitles;
         }
-
         for (int i = 0; i < notesLayout.getChildCount(); i++) {
             View child = notesLayout.getChildAt(i);
-            // We now check for CheckedTextView instead of CheckBox
             if (child instanceof CheckedTextView) {
                 CheckedTextView ctv = (CheckedTextView) child;
-                // Exclude the "Select All" item from the list of titles
-                if (!getString(R.string.select_all_notes).equals(ctv.getText().toString()) &&
-                        ctv.isChecked()) {
-                    selectedTitles.add(ctv.getText().toString());
+                // Use tag to safely get the title and also exclude "Select All"
+                if (ctv.getTag() != null && ctv.isChecked()) {
+                    selectedTitles.add(ctv.getTag().toString());
                 }
             }
         }
-
         Log.d("SoloChallengesFragment", "Selected " + selectedTitles.size() + " notes");
         return selectedTitles;
     }
@@ -368,7 +365,7 @@ public class SoloChallengesFragment extends Fragment implements ChallengeViewMod
 
         // Use the unified AI generation method
         viewModel.generateChallengeWithAI(title, description, difficulty, questionCount,
-                selectedNoteTitles, "solo", null, new ChallengeViewModel.ChallengeGenerationCallback() {
+                selectedNoteTitles, "solo", null, null, new ChallengeViewModel.ChallengeGenerationCallback() {
                     @Override
                     public void onChallengeGenerated(Challenge challenge) {
                         showGeneratingState(false, "");

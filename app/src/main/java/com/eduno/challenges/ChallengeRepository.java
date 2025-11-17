@@ -10,6 +10,8 @@ import com.eduno.model.Question;
 import com.eduno.notes.NotesRepository;
 import com.eduno.model.Note;
 import com.eduno.tests.AIService;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
@@ -29,6 +31,7 @@ public class ChallengeRepository {
     private NotesRepository notesRepository;
     private List<Note> userNotes;
     private AIService aiService;
+    private FirebaseFirestore db;
 
     public interface StateUpdateCallback {
         void onStateUpdate(ChallengeViewState newState);
@@ -60,6 +63,7 @@ public class ChallengeRepository {
         // Initialize AIService
         this.aiService = new AIService();
         this.notesRepository = new NotesRepository();
+        this.db = FirebaseFirestore.getInstance();
 
         loadUserNotes(new NotesCallback() {
             public void onNotesLoaded(List<Note> notes) {
@@ -546,8 +550,18 @@ public class ChallengeRepository {
     }
 
     public void addGroupChallenge(Challenge challenge) {
-        if (challenge != null) {
-            groupChallenges.add(0, challenge); // Add to beginning
+        if (challenge != null && challenge.getTeamId() != null) {
+            db.collection("teams").document(challenge.getTeamId()).collection("challenges").add(challenge)
+                .addOnSuccessListener(documentReference -> {
+                    Log.d("ChallengeRepository", "Group challenge added to team " + challenge.getTeamId());
+                    groupChallenges.add(0, challenge); // Add to beginning
+                    notifyStateChange();
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("ChallengeRepository", "Error adding group challenge to team", e);
+                });
+        } else if (challenge != null) {
+            groupChallenges.add(0, challenge);
             notifyStateChange();
         }
     }

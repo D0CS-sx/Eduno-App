@@ -24,6 +24,7 @@ public class Challenge implements Parcelable {
     private String leaderId;
     private List<String> participants;
     private List<ScoreEntry> leaderboard;
+    private String teamId;
 
     public Challenge() {}
 
@@ -52,6 +53,7 @@ public class Challenge implements Parcelable {
         leaderId = in.readString();
         participants = in.createStringArrayList();
         leaderboard = in.createTypedArrayList(ScoreEntry.CREATOR);
+        teamId = in.readString();
     }
 
     @Override
@@ -80,6 +82,7 @@ public class Challenge implements Parcelable {
         dest.writeString(leaderId);
         dest.writeStringList(participants);
         dest.writeTypedList(leaderboard);
+        dest.writeString(teamId);
     }
 
     @Override
@@ -141,6 +144,9 @@ public class Challenge implements Parcelable {
 
     public List<ScoreEntry> getLeaderboard() { return leaderboard; }
     public void setLeaderboard(List<ScoreEntry> leaderboard) { this.leaderboard = leaderboard; }
+
+    public String getTeamId() { return teamId; }
+    public void setTeamId(String teamId) { this.teamId = teamId; }
 
     @Override
     public boolean equals(Object o) {

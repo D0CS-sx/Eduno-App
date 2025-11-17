@@ -24,7 +24,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Solo Challenges"
-                android:textColor="#2196F3"
+                android:textColor="?attr/colorPrimary"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp" />
@@ -42,18 +42,18 @@
                 android:id="@+id/notesInfoText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:lineSpacingExtra="4dp"
                 android:text="📝 Loading your notes..."
                 android:textColor="#666666"
-                android:textSize="14sp"
-                android:layout_marginBottom="16dp"
-                android:lineSpacingExtra="4dp" />
+                android:textSize="14sp" />
 
             <Button
                 android:id="@+id/createSoloChallengeBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Create New Challenge"
-                style="@style/Widget.Material3.Button" />
+                android:backgroundTint="@color/icon_tint_darkblue" />
 
         </LinearLayout>
 

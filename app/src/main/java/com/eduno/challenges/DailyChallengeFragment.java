@@ -30,7 +30,8 @@ public class DailyChallengeFragment extends Fragment implements ChallengeViewMod
     private ProgressBar loadingProgress;
     private Spinner noteSelectionSpinner;
     private TextView notesInfoText;
-
+    private TextView rewardStatus;
+    private int dailyReward = 10;
 
     public void setViewModel(ChallengeViewModel viewModel) {
         this.viewModel = viewModel;
@@ -85,6 +86,7 @@ public class DailyChallengeFragment extends Fragment implements ChallengeViewMod
         errorText = view.findViewById(R.id.errorText);
         noteSelectionSpinner = view.findViewById(R.id.dailyTopicSpinner);
         notesInfoText = view.findViewById(R.id.notesInfoText);
+        rewardStatus = view.findViewById(R.id.rewardStatus);
     }
 
     private void loadUserNotesInfo() {
@@ -205,7 +207,7 @@ public class DailyChallengeFragment extends Fragment implements ChallengeViewMod
         // Use the unified AI generation method
         viewModel.generateChallengeWithAI("Daily Challenge",
                 "Test your knowledge with today's challenge!", "Medium", 5,
-                selectedNoteTitles, "daily", null, new ChallengeViewModel.ChallengeGenerationCallback() {
+                selectedNoteTitles, "daily", null, null, new ChallengeViewModel.ChallengeGenerationCallback() {
                     @Override
                     public void onChallengeGenerated(Challenge challenge) {
                         showGeneratingState(false, "");
@@ -248,6 +250,7 @@ public class DailyChallengeFragment extends Fragment implements ChallengeViewMod
     private void updateUI(ChallengeViewState state) {
         if (state != null) {
             streakCount.setText(String.format(Locale.getDefault(), "%d days", state.getUserStreak()));
+            rewardStatus.setText(String.format(Locale.getDefault(), "Daily Reward: %d points", dailyReward));
 
             Challenge dailyChallenge = state.getDailyChallenge();
             if (dailyChallenge != null) {

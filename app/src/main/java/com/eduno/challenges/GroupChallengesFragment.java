@@ -270,7 +270,8 @@ public class GroupChallengesFragment extends Fragment implements ChallengeViewMo
                 }
 
                 viewModel.generateChallengeWithAI(title, description, difficulty, questionCount,
-                        selectedNoteTitles, "group", participants, new ChallengeViewModel.ChallengeGenerationCallback() {
+                        selectedNoteTitles, "group", participants, selectedTeam.getId(), new ChallengeViewModel.ChallengeGenerationCallback() {
+
                             @Override
                             public void onChallengeGenerated(Challenge challenge) {
                                 showGeneratingState(false, "");

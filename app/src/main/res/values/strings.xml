@@ -72,6 +72,7 @@
     <string name="cd_challenges_icon">Challenges Icon</string>
     <string name="cd_notes_icon">Notes Icon</string>
     <string name="cd_tests_icon">Tests Icon</string>
+    <string name="cd_upload_icon">Upload Icon</string>
 
     <!-- Navigation Header -->
     <string name="nav_header_default_name">Eduno User</string>

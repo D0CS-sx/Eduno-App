@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Create Group Challenge"
-                style="@style/Widget.Material3.Button.OutlinedButton" />
+                android:backgroundTint="@color/icon_tint_darkblue"/>
 
         </LinearLayout>
 

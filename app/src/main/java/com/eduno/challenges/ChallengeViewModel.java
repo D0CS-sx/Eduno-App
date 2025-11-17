@@ -236,7 +236,7 @@ public class ChallengeViewModel extends ViewModel {
                     public void onQuestionsGenerated(List<Question> questions) {
                         // Create challenge object
                         Challenge challenge = createChallengeObject(title, description, difficulty,
-                                questionCount, questions, "solo", null);
+                                questionCount, questions, "solo", null, null);
 
                         // Add to repository
                         repository.addSoloChallenge(challenge);
@@ -258,7 +258,7 @@ public class ChallengeViewModel extends ViewModel {
     // Generate group challenge using AI and notes
     public void generateGroupChallenge(String title, String description, String difficulty,
                                        int questionCount, List<String> selectedNoteTitles,
-                                       List<String> participants, ChallengeGenerationCallback callback) {
+                                       List<String> participants, String teamId, ChallengeGenerationCallback callback) {
         if (repository == null) {
             if (callback != null) {
                 callback.onGenerationError("Repository not initialized");
@@ -294,7 +294,7 @@ public class ChallengeViewModel extends ViewModel {
                     public void onQuestionsGenerated(List<Question> questions) {
                         // Create group challenge object
                         Challenge challenge = createChallengeObject(title, description, difficulty,
-                                questionCount, questions, "group", participants);
+                                questionCount, questions, "group", participants, teamId);
 
                         // Add to repository
                         repository.addGroupChallenge(challenge);
@@ -321,7 +321,7 @@ public class ChallengeViewModel extends ViewModel {
                 public void onQuestionsGenerated(List<Question> questions) {
                     Challenge challenge = createChallengeObject("Daily Challenge",
                             "Test your knowledge with today's challenge!", "Medium",
-                            5, questions, "daily", null);
+                            5, questions, "daily", null, null);
 
                     // Set as daily challenge
                     repository.setDailyChallenge(challenge);
@@ -348,7 +348,7 @@ public class ChallengeViewModel extends ViewModel {
     // Unified method for AI challenge generation
     public void generateChallengeWithAI(String title, String description, String difficulty,
                                         int questionCount, List<String> selectedNoteTitles,
-                                        String challengeType, List<String> participants,
+                                        String challengeType, List<String> participants, String teamId,
                                         ChallengeGenerationCallback callback) {
         if (repository == null) {
             if (callback != null) {
@@ -394,7 +394,7 @@ public class ChallengeViewModel extends ViewModel {
                     return;
                 }
                 generateGroupChallenge(title, description, difficulty, questionCount,
-                        selectedNoteTitles, participants, callback);
+                        selectedNoteTitles, participants, teamId, callback);
                 break;
 
             case "daily":
@@ -477,7 +477,7 @@ public class ChallengeViewModel extends ViewModel {
 
     private Challenge createChallengeObject(String title, String description, String difficulty,
                                             int questionCount, List<Question> questions,
-                                            String type, List<String> participants) {
+                                            String type, List<String> participants, String teamId) {
         Challenge challenge = new Challenge();
         challenge.setId(UUID.randomUUID().toString());
         challenge.setTitle(title);
@@ -491,6 +491,10 @@ public class ChallengeViewModel extends ViewModel {
 
         if (participants != null) {
             challenge.setParticipants(participants);
+        }
+
+        if (teamId != null) {
+            challenge.setTeamId(teamId);
         }
 
         return challenge;
