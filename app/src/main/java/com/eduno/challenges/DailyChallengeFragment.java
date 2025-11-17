@@ -31,6 +31,7 @@ public class DailyChallengeFragment extends Fragment implements ChallengeViewMod
     private Spinner noteSelectionSpinner;
     private TextView notesInfoText;
 
+
     public void setViewModel(ChallengeViewModel viewModel) {
         this.viewModel = viewModel;
     }
